@@ -1,0 +1,36 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html, body, #root { height: 100%; }
+
+body {
+  @apply bg-[#f6f7f9] text-ink antialiased;
+  font-feature-settings: 'kern';
+}
+
+/* 让长文本（原文摘录、帖子）可读 */
+.readable { @apply text-[15px] leading-7 text-ink-soft; }
+.readable strong { @apply text-ink font-semibold; }
+
+/* 强制免责声明区的视觉锁定：左侧实线 + 浅底，明确"这是系统追加的" */
+.disclaimer-block {
+  @apply mt-3 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-[13px] leading-6 text-emerald-900;
+}
+.disclaimer-block .lock-mark {
+  @apply mr-1 inline-flex items-center rounded bg-emerald-700 px-1.5 py-0.5 text-[10px] font-medium text-white align-middle;
+}
+
+/* 滚动条 */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; border: 3px solid #f6f7f9; }
+
+/* 骨架屏 */
+.skeleton { @apply animate-pulse rounded bg-slate-200/70; }
+
+/* 表格横向滚动在手机上更顺 */
+.table-scroll { -webkit-overflow-scrolling: touch; }

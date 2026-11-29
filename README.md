@@ -1,0 +1,206 @@
+# 考公信息助手（国考为主 + 已收录省份省考扩展）
+
+一个可独立运行、可部署上线的考公信息工具。核心是四件事：
+
+1. **官方信息结构化**：19426 个国考职位的真实职位表 + 2021–2026 六年合格线 + 浙江省考合格线，每条都能点回官网原文，并标注采集日期。
+2. **AI 解读带出处**：政策问答只依据入库的官方原文，检索不到就拒答；出处由**后端强制拼接**，模型改不掉。
+3. **个人状态可跟踪**：我的条件、AI/规则职位匹配、收藏岗位的 8 态报名状态机、待办清单，全部落库，刷新不丢。
+4. **反馈闭环**：任意数据条目可反馈「信息有误/过期」，状态 待处理 → 已采纳 → 已修复，站内可见，后台可改。
+
+---
+
+## 一、5 分钟跑起来
+
+```bash
+# 1. 安装依赖（根目录装后端，web 目录装前端）
+npm install
+cd web && npm install && npm run build && cd ..
+
+# 2. 初始化数据库（建表 + 灌入职位表/合格线/时间线/政策原文）
+npm run seed
+
+# 3. 启动（生产模式：Express 同时托管 API 和前端静态文件）
+npm start
+# → http://localhost:8787
+```
+
+开发模式（前后端分离 + 热更新）：
+
+```bash
+npm run dev
+# 后端 http://localhost:8787，前端 http://localhost:5173（/api 已配置代理）
+```
+
+> `npm run seed` 会自动读取 `server/data/raw/positions-2027-national.xls`（官方招考简章原件），
+> 导入 19426 条职位（35691 人），并校验数量。重复执行会**清空业务表后重建**。
+
+### 不配 API Key 也能跑
+
+`DEEPSEEK_API_KEY` 为空时：
+
+- 政策问答 → 降级为「原文检索 + 原文照录」，页面上明确标「未启用 AI · 原文照录」，**不伪造解读**；
+- 职位匹配 → 只用确定性规则引擎，页面上标注「规则引擎」（AI 复核那一步会被跳过）；
+- 帖子摘要 → 降级为规则摘要，标「规则摘要（未启用 AI）」。
+
+配置 Key 后无需改代码，自动切换为 DeepSeek。
+
+---
+
+## 二、环境变量
+
+复制 `.env.example` 为 `.env`：
+
+| 变量 | 必填 | 说明 |
+|---|---|---|
+| `PORT` | 否 | 默认 `8787` |
+| `DB_PATH` | 否 | SQLite 文件路径，默认 `server/data/app.db`；部署到带持久卷的平台时指向卷内路径 |
+| `DEEPSEEK_API_KEY` | 否 | DeepSeek 密钥。**只在服务端进程内使用**，任何接口都不会返回给浏览器 |
+| `DEEPSEEK_MODEL` | 否 | 默认 `deepseek-flash` |
+| `DEEPSEEK_BASE_URL` | 否 | 默认 `https://api.deepseek.com` |
+| `ADMIN_TOKEN` | 否 | 反馈后台令牌（请求头 `x-admin-token`），默认 `kaogong-admin`，**上线请务必改掉** |
+| `COOKIE_SECURE` | 否 | 走 HTTPS 时设 `1` |
+
+DeepSeek 的调用方式严格按官方 Node.js 示例：
+
+```js
+const openai = new OpenAI({ baseURL: 'https://api.deepseek.com', apiKey: process.env.DEEPSEEK_API_KEY });
+const completion = await openai.chat.completions.create({ messages, model: 'deepseek-flash', stream: true });
+```
+
+前端从不直接调用 DeepSeek，只调用自己的 `POST /api/chat`（SSE 流式）。
+
+---
+
+## 三、部署
+
+### 3.1 Railway（推荐，SQLite 有持久卷）
+
+1. 把仓库推到 GitHub，在 Railway「New Project → Deploy from GitHub repo」选择本仓库；
+2. Railway 会读取 `railway.json` + `Dockerfile` 自动构建；
+3. 在 **Variables** 里加 `DEEPSEEK_API_KEY`、`ADMIN_TOKEN`；
+4. 在 **Volumes** 里加一个卷，挂载路径填 `/data`（`Dockerfile` 已把 `DB_PATH` 设为 `/data/app.db`）；
+5. 部署完成后访问分配的域名，`/api/health` 应返回 `{"ok":true,...}`。
+
+> 容器启动命令是 `node server/scripts/seed.js && node server/src/index.js`，首次启动自动建库灌数据；
+> 有持久卷时重启不会重复灌（seed 会重建，如需保留线上数据请把启动命令改为只跑 `index.js`）。
+
+### 3.2 Render
+
+新建 **Web Service** → Runtime 选 Docker → 添加 Disk（Mount Path `/data`，大小 1GB）→
+环境变量同上。Health Check Path 填 `/api/health`。
+
+### 3.3 本地 Docker
+
+```bash
+docker build -t kaogong .
+docker run -p 8787:8787 -v kaogong-data:/data \
+  -e DEEPSEEK_API_KEY=sk-xxx -e ADMIN_TOKEN=your-token kaogong
+```
+
+### 3.4 Vercel / Netlify（有前提，请先读）
+
+这两个平台是 Serverless，**文件系统只读且实例之间不共享**，SQLite 写不进去，「刷新不丢数据」会失效。
+如果一定要上 Vercel，需要把存储层换成 Turso（libSQL）或 Postgres：
+
+1. `npm i @libsql/client`，把 `server/src/db/index.js` 里的 `better-sqlite3` 换成 `@libsql/client`（API 类似，但事务写法需改为 `batch`）；
+2. 用 `vercel.json` 把 `/api/*` 指向 `server/src/app.js` 的 Express 实例（或改写为 `api/` 目录下的 Serverless Function）；
+3. 环境变量加 `TURSO_DATABASE_URL`、`TURSO_AUTH_TOKEN`。
+
+本项目的默认形态是「单进程 + SQLite 文件」，为的就是能一条命令在任意 VPS/Docker 上跑起来。**不建议**为了 Serverless 而牺牲数据持久化。
+
+---
+
+## 四、数据来源与真实性边界
+
+| 数据 | 来源 | 收录方式 |
+|---|---|---|
+| 2027 国考职位表（19426 个职位 / 35691 人） | 国家公务员局《2027 年度招考简章》，原址 `http://bm.scs.gov.cn/kl2027` | 官方文件的公开镜像导入（`server/data/raw/positions-2027-national.xls`），字段未增删，数据状态标为 `mirror`（官方简章镜像导入） |
+| 2021–2026 国考合格线 | 国家公务员局公告（人民网/央广网/中国青年网等转载原文） | 逐条录入，附原文链接与发布日期 |
+| 2026 浙江省考合格线 | 浙江省公务员局公告 | 逐条录入，附原文链接与发布日期 |
+| 2027 国考公告、报考指南全文 | 国家公务员局（报考指南为税务机关政府信息公开转载） | 全文入库，按问答切分为 130 个可检索知识块 |
+| 2027 国考时间节点 | 《2027 年度考试录用公务员公告》原文 | 6 个已公布节点；成绩/面试标为「待公布」，不预测日期 |
+
+**明确不做的事**：
+
+- 不编造职位数据、不编造分数线、不编造官网链接；
+- 不做「报录比/竞争比」（官方不统一公开），也不拿第三方整理数据冒充官方；
+- 不承诺「全国全量」，未收录的在站内显示「暂未覆盖」；
+- 不基于用户帖子生成事实性结论；
+- AI 回答检索不到官方依据时**直接拒答**，不用常识补全。
+
+站内「数据来源说明」页把上述边界逐条写出来了。
+
+---
+
+## 五、AI 免责声明是怎么"强制"的
+
+`server/src/services/guard.js` 是唯一出口：
+
+```
+模型输出 → stripModelDisclaimer()（剥离模型自写的免责声明/伪造引用）
+        → buildFooter(sources)（用服务端检索到的官方原文生成出处清单）
+        → 拼在正文末尾返回
+```
+
+- 出处列表来自数据库（`documents` 表），**不采信模型给的任何链接**；
+- 流式输出时尾部保留 300 字符缓冲，结束时对缓冲区做同样的剥离，再补声明；
+- 前端 `Disclaimer` 组件把这段渲染成「系统追加」锁形标记 + 可点出处，正文里不会出现第二份免责声明；
+- 每次调用写 `ai_logs`（输入摘要、输出摘要、出处 JSON、声明全文、耗时），可审计。
+
+---
+
+## 六、目录结构
+
+```
+kaogong-assistant/
+├── server/
+│   ├── src/
+│   │   ├── app.js               Express 应用（API + 静态托管 + 匿名会话）
+│   │   ├── index.js             启动入口
+│   │   ├── db/{schema.sql,index.js}
+│   │   ├── routes/              meta / positions / cutoffs / timeline / chat /
+│   │   │                        profile / match / favorites / todos / blog / feedbacks
+│   │   └── services/            deepseek / guard / retrieval / matcher / statemachine
+│   ├── data/
+│   │   ├── *.json               数据源、原文、合格线、时间线、迭代记录
+│   │   ├── raw/                 官方原件（招考简章 xls、报考指南全文 txt）
+│   │   └── app.db               SQLite（seed 生成，不入库）
+│   └── scripts/                 seed.js / import-positions.js
+├── web/src/
+│   ├── pages/                   Home / Positions / PositionDetail / Cutoffs / Timeline /
+│   │                            Chat / Match / Profile / Favorites / Blog / PostDetail /
+│   │                            PostNew / Changelog / Sources / MyFeedback / Admin
+│   ├── components/              Layout / ui（Badge、SourceLine、Disclaimer、FeedbackDialog…）
+│   └── lib/                     api / format
+├── Dockerfile · railway.json · .env.example
+```
+
+## 七、主要接口
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| GET | `/api/positions` | 职位筛选（专业/学历/政治面貌/应届/基层/关键词），按"我的条件"语义过滤 |
+| GET | `/api/positions/:id` | 职位详情 + 简章出处 + 该条反馈 |
+| GET | `/api/cutoffs` | 国考 6 年 + 浙江省考合格线 |
+| GET | `/api/province-scores` | 省考进面分（未收录时 `covered:false` + 原因） |
+| GET | `/api/timeline` | 时间节点 + 阶段判定 + 倒计时 |
+| POST | `/api/chat` | 政策问答，**SSE 流式**，`meta/token/disclaimer/done` 事件 |
+| POST | `/api/chat/sync` | 同上，非流式（便于测试） |
+| GET/PUT | `/api/profile` | 我的条件 |
+| POST | `/api/match` | 职位匹配（规则 + 可选 DeepSeek 复核） |
+| GET | `/api/favorites` · PATCH `/api/favorites/:id` | 收藏 + 8 态状态机 |
+| GET/POST/PATCH | `/api/todos` | 待办（可从时间节点一键生成） |
+| GET/POST | `/api/posts` · `/api/posts/:id/comments` | 交流区（UGC） |
+| POST | `/api/posts/:id/summary` | 长帖摘要（AI 或规则，标「基于用户原帖」） |
+| POST/GET | `/api/feedbacks` · `/api/feedbacks/mine` | 反馈闭环 |
+| GET/PATCH | `/api/admin/feedbacks` | 后台（`x-admin-token`） |
+| GET | `/api/meta/coverage` · `/api/meta/sources` · `/api/meta/changelog` | 已收录范围 / 数据来源 / 更新日志 |
+
+---
+
+## 八、已知限制
+
+1. **省考进面分暂未收录**：需从各招录单位面试名单逐职位提取，站内明确显示「暂未覆盖」，不做假数据填充；
+2. **专业匹配不做学科目录推断**：规则只判字面命中，未命中进「待确认」，避免误杀；准确判断仍需对照教育部专业目录或致电招录机关；
+3. **职位表是镜像文件**：官方原件在专题网站「相关下载」里，本产品导入的是公开镜像，标为 `mirror` 而非 `verified`，并在 UI 上写明；
+4. **匿名身份**：用 cookie 里的随机 token 区分用户，换浏览器/清 cookie 会丢失个人数据；没有账号体系。
