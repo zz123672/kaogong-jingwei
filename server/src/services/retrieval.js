@@ -42,7 +42,7 @@ function loadChunks(db) {
   if (cache) return cache;
   const rows = db.prepare(`
     SELECT c.id, c.heading, c.content, c.seq,
-           d.id AS doc_id, d.title, d.url, d.publisher, d.published_at, d.coverage, d.doc_type, d.cycle_code,
+           d.id AS doc_id, d.title, d.url, d.publisher, d.published_at, d.fetched_at, d.coverage, d.doc_type, d.cycle_code,
            cy.label AS cycle_label
     FROM policy_chunks c
     JOIN documents d ON d.id = c.doc_id
@@ -72,7 +72,7 @@ function shortName(r) {
 /**
  * @returns {Array<{chunkId, heading, content, score, source:{short,title,url,publisher,published_at,coverage}>}
  */
-export function retrievePolicy(db, query, { limit = 4, minScore = 3 } = {}) {
+export function retrievePolicy(db, query, { limit = 4, minScore = 9 } = {}) {
   const chunks = loadChunks(db);
   const terms = extractTerms(query);
   if (!terms.length) return [];
@@ -99,6 +99,9 @@ export function retrievePolicy(db, query, { limit = 4, minScore = 3 } = {}) {
 
   scored.sort((a, b) => b.score - a.score || a.c.seq - b.c.seq);
   return scored
+    // 门槛定在 9：实测有效问题（应届生、基层经历、改报、合格线）都在 10.5 分以上，
+    // 而"面试穿什么西装"这类只在通用词上撞到一条无关原文的问题只有 8.5 分。
+    // 宁可拒答，也不拿一条不相关的原文凑数——这正是产品承诺的"检索不到就不回答"。
     .filter((s) => s.score >= minScore)
     .filter((s) => s.hit >= 2)
     .slice(0, limit)
@@ -114,6 +117,7 @@ export function retrievePolicy(db, query, { limit = 4, minScore = 3 } = {}) {
         url: c.url,
         publisher: c.publisher,
         published_at: c.published_at,
+        fetched_at: c.fetched_at,
         coverage: c.coverage,
       },
     }));

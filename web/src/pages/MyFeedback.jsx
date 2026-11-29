@@ -1,5 +1,6 @@
+import { Link } from 'react-router-dom';
 import { useFetch } from '../lib/api.js';
-import { Badge, Card, Spinner, ErrorBox } from '../components/ui.jsx';
+import { Badge, Breadcrumb, Card, ErrorBox, PageHeader, Spinner } from '../components/ui.jsx';
 
 const TONE = { 待处理: 'warn', 已采纳: 'brand', 已修复: 'official' };
 
@@ -8,12 +9,11 @@ export default function MyFeedback() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-[20px] font-semibold tracking-tight">我的反馈</h1>
-        <p className="mt-1 text-[13px] leading-6 text-slate-600">
-          状态流转：待处理 → 已采纳 → 已修复。反馈是和具体数据条目绑定的，其他用户在对应条目下也能看到处理进度。
-        </p>
-      </div>
+      <Breadcrumb items={[{ label: '我的反馈' }]} />
+      <PageHeader
+        title="我的反馈"
+        desc="状态流转：待处理 → 已采纳 → 已修复。反馈和具体数据条目绑定，其他用户在对应条目下也能看到处理进度。"
+      />
 
       <ErrorBox error={error} onRetry={refetch} />
       {loading && <Spinner />}
@@ -40,6 +40,10 @@ export default function MyFeedback() {
           </Card>
         ))}
       </div>
+
+      <p className="pt-2 text-[11.5px] text-slate-400">
+        管理员处理入口：<Link to="/admin" className="text-slate-500 underline hover:text-navy">管理后台</Link>
+      </p>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, useFetch, qs } from '../lib/api.js';
-import { Badge, Card, Button, Spinner, ErrorBox, SourceLine, DataStatusBadge, useToast } from '../components/ui.jsx';
+import { Badge, Breadcrumb, Button, Card, DataStatusBadge, ErrorBox, PageHeader, SourceLine, Spinner, useToast } from '../components/ui.jsx';
 
 const EDU = ['大专', '本科', '硕士', '博士'];
 const POL = ['中共党员', '共青团员', '群众', '民主党派'];
@@ -51,13 +51,11 @@ export default function Positions() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-[20px] font-semibold tracking-tight">职位检索</h1>
-        <p className="mt-1 text-[13px] leading-6 text-slate-600">
-          数据来自国家公务员局《2027 年度招考简章》原件导入，共 <b>19426</b> 个职位、<b>35691</b> 人，字段未增删。
-          下面的筛选是「按你的条件过滤」，筛出来的是<b>硬条件符合</b>的职位；专业口径仍要看原文。
-        </p>
-      </div>
+      <Breadcrumb items={[{ label: '职位匹配', to: '/match' }, { label: '完整职位表' }]} />
+      <PageHeader
+        title="完整职位表"
+        desc="数据来自国家公务员局《2027 年度招考简章》原件导入，共 19426 个职位、35691 人，字段未增删。下面是按条件过滤，筛出来的是硬条件符合的职位；专业口径仍要对照原文。"
+      />
 
       {/* ---------- 筛选 ---------- */}
       <Card className="p-3.5">

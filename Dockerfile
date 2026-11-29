@@ -20,5 +20,5 @@ COPY --from=web /app/web/dist ./web/dist
 RUN mkdir -p /data
 ENV DB_PATH=/data/app.db
 EXPOSE 8787
-# 首次启动自动建库灌数据
-CMD ["sh", "-c", "node server/scripts/seed.js && node server/src/index.js"]
+# 仅当持久卷里还没有数据库时才灌数据；重启/重新部署不会清空用户数据
+CMD ["sh", "-c", "if [ ! -f \"$DB_PATH\" ]; then node server/scripts/seed.js; fi; node server/src/index.js"]

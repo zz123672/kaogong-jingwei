@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, useFetch } from '../lib/api.js';
-import { Badge, Card, Button, Spinner, ErrorBox, SourceLine, useToast } from '../components/ui.jsx';
+import { Badge, Breadcrumb, Button, Card, ErrorBox, PageHeader, SourceLine, Spinner, useToast } from '../components/ui.jsx';
 
 const FLOW = ['待报名', '已报名', '已缴费', '已截止', '已笔试', '已出分', '已进面', '已录用'];
 
@@ -60,13 +60,11 @@ export default function Favorites() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-[20px] font-semibold tracking-tight">收藏与报名状态</h1>
-        <p className="mt-1 text-[13px] leading-6 text-slate-600">
-          状态只能按顺序往前走，不能退回。报名到缴费之间隔一周、缴费期只有 6 天，逾期未缴费视为自动放弃——
-          所以这里把「我到底报没报名」记死。
-        </p>
-      </div>
+      <Breadcrumb items={[{ label: '职位匹配', to: '/match' }, { label: '我的收藏' }]} />
+      <PageHeader
+        title="我的收藏与报名状态"
+        desc="状态只能按顺序往前走，不能退回。报名到缴费之间隔一周、缴费期只有 6 天，逾期未缴费视为自动放弃——这里把「我到底报没报名」记死。"
+      />
 
       <ErrorBox error={error} onRetry={refetch} />
       {loading && <Spinner />}

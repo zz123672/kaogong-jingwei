@@ -20,8 +20,55 @@ export function getDb() {
   return _db;
 }
 
+/**
+ * 一次性迁移：老版本的帖子状态是 draft/published/approved/hidden，
+ * 新版本改为「先审后发」draft/pending/published/blocked。
+ * SQLite 不能改 CHECK 约束，只能重建表；这里保留原有数据，把 approved→published、hidden→blocked。
+ */
+function migratePostStatus(db) {
+  const row = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='posts'").get();
+  if (!row || !row.sql.includes("'approved'")) return;
+
+  db.pragma('foreign_keys = OFF');
+  const tx = db.transaction(() => {
+    db.exec(`
+      CREATE TABLE posts_v2 (
+        id              INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id         INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        zone            TEXT NOT NULL CHECK (zone IN ('national','province')),
+        topic_id        INTEGER REFERENCES topics(id),
+        title           TEXT NOT NULL,
+        body            TEXT NOT NULL,
+        status          TEXT NOT NULL DEFAULT 'pending'
+                        CHECK (status IN ('draft','pending','published','blocked')),
+        summary         TEXT,
+        summary_meta    TEXT,
+        moderation_note TEXT,
+        created_at      TEXT NOT NULL DEFAULT (datetime('now')),
+        published_at    TEXT,
+        moderated_at    TEXT
+      );
+      INSERT INTO posts_v2 (id, user_id, zone, topic_id, title, body, status, summary, summary_meta, created_at, published_at, moderated_at)
+      SELECT id, user_id, zone, topic_id, title, body,
+             CASE status WHEN 'approved' THEN 'published' WHEN 'hidden' THEN 'blocked' ELSE status END,
+             summary, summary_meta, created_at, published_at, moderated_at
+      FROM posts;
+      DROP TABLE posts;
+      ALTER TABLE posts_v2 RENAME TO posts;
+      CREATE INDEX IF NOT EXISTS idx_posts_zone ON posts(zone, status);
+    `);
+  });
+  tx();
+  db.pragma('foreign_keys = ON');
+  console.log('[db] 已迁移 posts.status 到 draft/pending/published/blocked');
+}
+
 export function initSchema(db = getDb()) {
   db.exec(fs.readFileSync(SCHEMA_PATH, 'utf8'));
+  migratePostStatus(db);
+  // 老库补列（在表已存在时 CREATE TABLE 不会新增列）
+  const cols = db.prepare('PRAGMA table_info(posts)').all().map((c) => c.name);
+  if (!cols.includes('moderation_note')) db.exec('ALTER TABLE posts ADD COLUMN moderation_note TEXT');
   return db;
 }
 
@@ -32,7 +79,7 @@ export function closeDb() {
 /** 清空业务表（保留表结构），用于重新灌数据 */
 export function truncateAll(db = getDb()) {
   const tables = [
-    'ai_logs', 'match_results', 'match_runs', 'favorites', 'todos', 'comments', 'posts', 'topics',
+    'ai_logs', 'qa_history', 'match_results', 'match_runs', 'favorites', 'todos', 'comments', 'posts', 'topics',
     'feedbacks', 'policy_chunks', 'province_scores', 'cutoff_scores', 'timeline_events',
     'positions', 'changelog_entries', 'profiles', 'documents', 'exam_cycles', 'sources',
   ];

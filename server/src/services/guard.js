@@ -48,7 +48,11 @@ export function buildFooter(sources) {
   const names = [...new Set(sources.map((s) => `《${s.short || s.title}》`))].join('、');
   const list = sources
     .map((s, i) => {
-      const meta = [s.publisher, s.published_at].filter(Boolean).join('，');
+      const meta = [
+        s.publisher,
+        s.published_at ? `发布 ${s.published_at}` : null,
+        s.collected_at ? `采集 ${s.collected_at}` : null,
+      ].filter(Boolean).join('，');
       return `> **[${i + 1}] ${s.title}**${meta ? `（${meta}）` : ''}  \n> ${s.url}`;
     })
     .join('\n>\n');

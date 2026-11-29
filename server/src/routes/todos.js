@@ -12,7 +12,8 @@ export default function todosRoutes(db) {
     res.json({
       items: rows.map((x) => ({
         id: x.id, title: x.title, dueAt: x.due_at, done: Boolean(x.done), doneAt: x.done_at,
-        stage: x.stage, cycleCode: x.cycle_code, sourceUrl: x.source_url, createdAt: x.created_at,
+        stage: x.stage, cycleCode: x.cycle_code, timelineEventId: x.timeline_event_id,
+        sourceUrl: x.source_url, createdAt: x.created_at,
       })),
       stats: {
         total: rows.length,

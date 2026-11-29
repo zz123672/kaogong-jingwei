@@ -1,23 +1,26 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../lib/api.js';
+
+/* ---------------- 基础元件 ---------------- */
 
 export function Badge({ children, tone = 'slate', className = '' }) {
   const tones = {
     slate: 'bg-slate-100 text-slate-600 ring-slate-200',
-    brand: 'bg-brand-50 text-brand-700 ring-brand-100',
+    navy: 'bg-navy-50 text-navy ring-navy-100',
     official: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
     warn: 'bg-amber-50 text-amber-700 ring-amber-200',
     danger: 'bg-rose-50 text-rose-700 ring-rose-200',
-    dark: 'bg-slate-800 text-white ring-slate-800',
+    dark: 'bg-navy text-white ring-navy',
   };
   return (
-    <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${tones[tone]} ${className}`}>
+    <span className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset ${tones[tone]} ${className}`}>
       {children}
     </span>
   );
 }
 
-/** 数据状态徽标：措辞必须和"核验程度"一致，不能糊成"官方" */
+/** 数据核验状态：措辞必须与核验程度一致 */
 export function DataStatusBadge({ status }) {
   const map = {
     verified: { tone: 'official', text: '官方原文核对' },
@@ -31,7 +34,7 @@ export function DataStatusBadge({ status }) {
 
 export function Card({ children, className = '', as: As = 'div', ...rest }) {
   return (
-    <As className={`rounded-xl border border-slate-200/80 bg-white shadow-card ${className}`} {...rest}>
+    <As className={`rounded-lg border border-line bg-white ${className}`} {...rest}>
       {children}
     </As>
   );
@@ -39,16 +42,16 @@ export function Card({ children, className = '', as: As = 'div', ...rest }) {
 
 export function Button({ children, variant = 'primary', size = 'md', className = '', as: As = 'button', ...rest }) {
   const variants = {
-    primary: 'bg-brand-600 text-white hover:bg-brand-700 disabled:bg-slate-300',
+    primary: 'bg-navy text-white hover:bg-navy-dark disabled:bg-slate-300',
     ghost: 'text-slate-600 hover:bg-slate-100',
-    outline: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
+    outline: 'border border-line bg-white text-slate-700 hover:border-navy-300 hover:text-navy',
     official: 'border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100',
     danger: 'bg-rose-600 text-white hover:bg-rose-700',
   };
-  const sizes = { sm: 'px-2.5 py-1 text-[12px]', md: 'px-3.5 py-1.5 text-[13px]', lg: 'px-5 py-2.5 text-sm' };
+  const sizes = { sm: 'h-7 px-2.5 text-[12px]', md: 'h-8 px-3 text-[13px]', lg: 'h-10 px-5 text-[14px]' };
   return (
     <As
-      className={`inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
       {...rest}
     >
       {children}
@@ -68,7 +71,7 @@ export function Spinner({ label = '加载中' }) {
 export function ErrorBox({ error, onRetry }) {
   if (!error) return null;
   return (
-    <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-700">
+    <div className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-700">
       {error.message || '出错了'}
       {onRetry && (
         <button onClick={onRetry} className="ml-2 underline decoration-rose-300 underline-offset-2">重试</button>
@@ -77,12 +80,40 @@ export function ErrorBox({ error, onRetry }) {
   );
 }
 
-/** 明确写出"暂未覆盖"，不做模糊处理 */
 export function NotCovered({ title = '暂未覆盖', reason, className = '' }) {
   return (
-    <div className={`rounded-lg border border-dashed border-slate-300 bg-slate-50/80 px-4 py-5 text-center ${className}`}>
+    <div className={`rounded-lg border border-dashed border-slate-300 bg-white px-4 py-5 text-center ${className}`}>
       <div className="text-[13px] font-semibold text-slate-500">{title}</div>
       {reason && <p className="mx-auto mt-1.5 max-w-lg text-[12.5px] leading-6 text-slate-500">{reason}</p>}
+    </div>
+  );
+}
+
+/* ---------------- 页面骨架 ---------------- */
+
+export function Breadcrumb({ items = [], className = '' }) {
+  return (
+    <nav className={`mb-3 flex flex-wrap items-center gap-1.5 text-[12.5px] text-slate-400 ${className}`}>
+      <Link to="/" className="hover:text-navy">首页</Link>
+      {items.map((it, i) => (
+        <span key={i} className="flex items-center gap-1.5">
+          <span className="text-slate-300">›</span>
+          {it.to ? <Link to={it.to} className="hover:text-navy">{it.label}</Link> : <span className="text-slate-600">{it.label}</span>}
+        </span>
+      ))}
+    </nav>
+  );
+}
+
+export function PageHeader({ title, desc, actions, children }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-[22px] font-semibold tracking-tight text-ink">{title}</h1>
+        {desc && <p className="mt-1.5 max-w-3xl text-[13px] leading-6 text-slate-500">{desc}</p>}
+        {children}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
@@ -99,9 +130,32 @@ export function SectionTitle({ children, sub, right }) {
   );
 }
 
+/** 表单控件 */
+export function Field({ label, hint, children, className = '' }) {
+  return (
+    <label className={`block ${className}`}>
+      <span className="mb-1 block text-[12px] text-slate-500">{label}</span>
+      {children}
+      {hint && <span className="mt-1 block text-[11px] text-slate-400">{hint}</span>}
+    </label>
+  );
+}
+
+const control = 'h-8 w-full rounded-md border border-line bg-white px-2.5 text-[13px] text-ink outline-none transition-colors focus:border-navy disabled:bg-slate-50';
+
+export function Input(props) {
+  return <input {...props} className={`${control} ${props.className || ''}`} />;
+}
+
+export function Select({ children, ...props }) {
+  return <select {...props} className={`${control} ${props.className || ''}`}>{children}</select>;
+}
+
+/* ---------------- 出处与反馈 ---------------- */
+
 /**
- * 每条官方信息下方的出处行：「查看原文」+ 发布日期 + 采集日期 + 「反馈问题」
- * 出处与反馈入口是产品承诺的一部分，不允许省略。
+ * 每条官方信息下方固定渲染：「查看原文」+ 发布/采集日期 + 「反馈问题」
+ * 这是产品承诺，任何页面都不允许省略。
  */
 export function SourceLine({
   url, title, publisher, publishedAt, collectedAt, targetType, targetId, targetLabel, className = '', extra,
@@ -113,7 +167,7 @@ export function SourceLine({
           href={url}
           target="_blank"
           rel="noreferrer noopener"
-          className="inline-flex items-center gap-1 rounded-md border border-slate-300 bg-white px-2 py-0.5 font-medium text-slate-700 hover:border-brand-300 hover:text-brand-700"
+          className="inline-flex items-center gap-1 rounded border border-line bg-white px-2 py-0.5 font-medium text-slate-700 hover:border-navy hover:text-navy"
         >
           查看原文 ↗
         </a>
@@ -171,18 +225,18 @@ export function FeedbackDialog({ targetType, targetId, targetLabel, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-0 sm:items-center sm:p-4" onClick={onClose}>
       <div
-        className="w-full max-w-md rounded-t-2xl bg-white p-4 shadow-xl sm:rounded-2xl"
+        className="w-full max-w-md rounded-t-lg bg-white p-4 shadow-float sm:rounded-lg"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-1 text-[15px] font-semibold">反馈这条信息</div>
         <p className="mb-3 text-[12px] leading-5 text-slate-500">
           反馈对象：<span className="text-slate-700">{targetLabel}</span>
           <br />
-          提交后处理进度（待处理 → 已采纳 → 已修复）会在本条信息和「我的反馈」里同步显示。
+          处理进度（待处理 → 已采纳 → 已修复）会显示在这条信息和「我的反馈」里。
         </p>
 
         {state.ok ? (
-          <div className="rounded-lg bg-emerald-50 px-3 py-2 text-[13px] text-emerald-800">
+          <div className="rounded-md bg-emerald-50 px-3 py-2 text-[13px] text-emerald-800">
             已提交（编号 #{state.ok.id}），当前状态：{state.ok.status}。
             <div className="mt-2 text-right">
               <Button size="sm" variant="outline" onClick={onClose}>知道了</Button>
@@ -195,7 +249,7 @@ export function FeedbackDialog({ targetType, targetId, targetLabel, onClose }) {
                 <button
                   key={k}
                   onClick={() => setKind(k)}
-                  className={`rounded-full border px-2.5 py-1 text-[12px] ${kind === k ? 'border-brand-500 bg-brand-50 text-brand-700' : 'border-slate-200 text-slate-600'}`}
+                  className={`rounded border px-2.5 py-1 text-[12px] ${kind === k ? 'border-navy bg-navy-50 text-navy' : 'border-line text-slate-600'}`}
                 >
                   {k}
                 </button>
@@ -205,8 +259,8 @@ export function FeedbackDialog({ targetType, targetId, targetLabel, onClose }) {
               value={content}
               onChange={(e) => setContent(e.target.value)}
               rows={3}
-              placeholder="具体哪里不对？比如：这条职位要求写的是“硕士研究生及以上”，但简章原文是“本科及以上”。"
-              className="w-full resize-none rounded-lg border border-slate-300 px-3 py-2 text-[13px] outline-none focus:border-brand-500"
+              placeholder="具体哪里不对？比如：这条职位要求写的是「硕士研究生及以上」，但简章原文是「本科及以上」。"
+              className="w-full resize-none rounded-md border border-line px-3 py-2 text-[13px] outline-none focus:border-navy"
             />
             {state.error && <div className="mt-2 text-[12px] text-rose-600">{state.error.message}</div>}
             <div className="mt-3 flex justify-end gap-2">
@@ -222,28 +276,27 @@ export function FeedbackDialog({ targetType, targetId, targetLabel, onClose }) {
   );
 }
 
+/* ---------------- AI 免责声明 ---------------- */
+
 /**
- * 强制免责声明展示区
- * 这段文字由后端生成并随响应返回，前端只负责"锁死"展示：
- * 加锁形标记、浅绿底、不可编辑，模型正文里自带的免责声明已被后端剥离。
+ * 后端生成的强制声明块。前端只负责"锁死"展示：
+ * 绿色左实线 + 「系统追加」标记，模型正文里的同类话术已被后端剥离。
  */
 export function Disclaimer({ text, engine, note }) {
   if (!text && !note) return null;
   if (note && !text) {
     return (
-      <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[12.5px] text-slate-500">
+      <div className="mt-3 rounded-md border border-line bg-mist px-3 py-2 text-[12.5px] leading-6 text-slate-500">
         {note}
       </div>
     );
   }
 
-  // 后端给的是 markdown（> 引用 + 有序出处 + 裸链接），这里解析成可点的结构化块
   const lines = text
     .split('\n')
     .map((l) => l.replace(/^>\s?/, '').trim())
     .filter((l) => l && !/^-{3,}$/.test(l));
 
-  // 后端给的是 markdown，先把加粗标记去掉，再按 "[序号] 标题 / 裸链接" 两行一组解析
   const plain = lines.map((l) => l.replace(/\*\*/g, '').trim()).filter(Boolean);
   const headline = plain.find((l) => /仅供参考|以原文为准/.test(l)) || plain[0] || '';
   const entries = [];
@@ -290,52 +343,84 @@ export function Disclaimer({ text, engine, note }) {
   );
 }
 
-/** 用户内容区顶部固定提示条 */
+/** UGC 区固定提示条（页面顶部只出现一次） */
 export function UgcBanner() {
   return (
-    <div className="mb-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] leading-6 text-amber-900">
+    <div className="mb-4 flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] leading-6 text-amber-900">
       <span className="mt-0.5 inline-flex shrink-0 items-center rounded bg-amber-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">
         非官方
       </span>
-      <span>
-        以下为<b>用户分享</b>，非官方信息。这里的内容不代表国家公务员局的任何规定，也不构成报考建议；
-        需要核实的信息请到「官方信息」区查看原文，或直接联系招录机关。
-      </span>
+      <span>以下为用户分享，非官方信息，请以官网原文为准。</span>
     </div>
   );
 }
 
-/** 简单的 Tab 组 */
-export function Tabs({ value, onChange, items }) {
+/* ---------------- 标签页 ---------------- */
+
+export function Tabs({ value, onChange, items, variant = 'line', className = '' }) {
+  if (variant === 'pill') {
+    return (
+      <div className={`inline-flex flex-wrap gap-1 rounded-md bg-slate-100 p-1 ${className}`}>
+        {items.map((it) => (
+          <button
+            key={it.value}
+            onClick={() => onChange(it.value)}
+            className={`rounded px-3 py-1 text-[12.5px] font-medium transition-colors ${
+              value === it.value ? 'bg-white text-navy shadow-sm' : 'text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            {it.label}
+            {it.count !== undefined && <span className="ml-1 text-[11px] text-slate-400">{it.count}</span>}
+          </button>
+        ))}
+      </div>
+    );
+  }
   return (
-    <div className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1">
-      {items.map((it) => (
-        <button
-          key={it.value}
-          onClick={() => onChange(it.value)}
-          className={`rounded-md px-3 py-1 text-[12.5px] font-medium transition-colors ${
-            value === it.value ? 'bg-white text-ink shadow-sm' : 'text-slate-500 hover:text-slate-700'
-          }`}
-        >
-          {it.label}
-          {it.count !== undefined && <span className="ml-1 text-[11px] text-slate-400">{it.count}</span>}
-        </button>
-      ))}
+    <div className={`flex flex-wrap gap-0 border-b border-line ${className}`}>
+      {items.map((it) => {
+        const active = value === it.value;
+        return (
+          <button
+            key={it.value}
+            onClick={() => onChange(it.value)}
+            className={`-mb-px border-b-2 px-3.5 py-2 text-[13px] font-medium transition-colors ${
+              active ? 'border-navy text-navy' : 'border-transparent text-slate-500 hover:text-slate-700'
+            }`}
+          >
+            {it.label}
+            {it.count !== undefined && <span className={`ml-1 text-[11.5px] ${active ? 'text-navy/60' : 'text-slate-400'}`}>({it.count})</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }
+
+/* ---------------- 轻量提示 ---------------- */
 
 export function useToast() {
   const [msg, setMsg] = useState(null);
   useEffect(() => {
     if (!msg) return;
-    const t = setTimeout(() => setMsg(null), 2600);
+    const t = setTimeout(() => setMsg(null), 2800);
     return () => clearTimeout(t);
   }, [msg]);
   const node = msg ? (
-    <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-slate-900 px-3 py-2 text-[13px] text-white shadow-lg">
+    <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-md bg-navy px-3.5 py-2 text-[13px] text-white shadow-float">
       {msg}
     </div>
   ) : null;
   return [node, setMsg];
 }
+
+/** 数据缺字段时的占位：「暂未收录」+ 反馈入口 */
+export function MissingField({ label = '该字段暂未收录', targetType = 'other', targetId = null, targetLabel = '' }) {
+  return (
+    <span className="inline-flex items-center gap-1 text-[12px] text-amber-700">
+      {label}
+      <FeedbackButton targetType={targetType} targetId={targetId} targetLabel={targetLabel} label="点击反馈补充" />
+    </span>
+  );
+}
+

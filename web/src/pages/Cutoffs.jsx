@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useFetch } from '../lib/api.js';
-import { Badge, Card, Spinner, ErrorBox, SourceLine, NotCovered, SectionTitle, Tabs } from '../components/ui.jsx';
+import { Badge, Breadcrumb, Card, ErrorBox, NotCovered, PageHeader, SectionTitle, SourceLine, Spinner, Tabs } from '../components/ui.jsx';
 
 function CutoffTable({ group }) {
   return (
@@ -67,12 +67,11 @@ export default function Cutoffs() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-[20px] font-semibold tracking-tight">历年合格线</h1>
-        <p className="mt-1 text-[13px] leading-6 text-slate-600">
-          每条都附官方公告链接与发布日期。注意：国考是「总分 + 行测」双线，浙江省考是分类别的单科总分线，两种口径不能直接比。
-        </p>
-      </div>
+      <Breadcrumb items={[{ label: '数据来源', to: '/sources' }, { label: '历年合格线' }]} />
+      <PageHeader
+        title="历年合格线"
+        desc="每条都附官方公告链接与发布日期。国考是「总分 + 行测」双线，浙江省考是分类别的单科总分线，两种口径不能直接比。"
+      />
 
       <Tabs
         value={tab}

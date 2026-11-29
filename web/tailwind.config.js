@@ -4,17 +4,32 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: { DEFAULT: '#0f172a', soft: '#475569', mute: '#64748b' },
-        brand: { 50: '#eef4ff', 100: '#dbe6fe', 500: '#2f5fe0', 600: '#1d4ed8', 700: '#1a43b8' },
-        official: '#047857',
+        navy: {
+          DEFAULT: '#1e3a5f',
+          dark: '#16293f',
+          light: '#2c5a86',
+          50: '#eff4f9',
+          100: '#dde7f1',
+        },
+        // 兼容旧类名：brand-* 统一指向深蓝主色
+        brand: { 50: '#eff4f9', 100: '#dde7f1', 300: '#8fa9c2', 500: '#2c5a86', 600: '#1e3a5f', 700: '#16293f' },
+        line: '#e5e7eb',
+        mist: '#f5f7fa',
+        ink: { DEFAULT: '#1f2937', soft: '#4b5563', mute: '#6b7280' },
+        official: '#0f7a5a',
         warn: '#b45309',
       },
       fontFamily: {
-        sans: ['-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Microsoft YaHei"', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+        sans: [
+          '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Microsoft YaHei"',
+          '"Noto Sans SC"', 'system-ui', 'sans-serif',
+        ],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.12)',
+        card: '0 1px 2px rgba(30,58,95,.04)',
+        float: '0 8px 24px -12px rgba(30,58,95,.18)',
       },
+      maxWidth: { page: '1100px' },
     },
   },
   plugins: [],

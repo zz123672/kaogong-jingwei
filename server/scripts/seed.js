@@ -167,7 +167,7 @@ for (const [zone, name] of topics) insertTopic.run(zone, name);
 // 系统说明帖：不是伪造的用户内容，署名"考公小助手"
 const insertPost = db.prepare(`
   INSERT INTO posts (user_id, zone, topic_id, title, body, status, created_at, published_at)
-  VALUES (?, ?, ?, ?, ?, 'approved', datetime('now'), datetime('now'))
+  VALUES (?, ?, ?, ?, ?, 'published', datetime('now'), datetime('now'))
 `);
 insertPost.run(
   systemUserId, 'national', 1,

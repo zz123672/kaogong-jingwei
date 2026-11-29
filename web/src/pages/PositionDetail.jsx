@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, useFetch } from '../lib/api.js';
-import { Badge, Card, Button, Spinner, ErrorBox, SourceLine, DataStatusBadge, FeedbackButton, useToast } from '../components/ui.jsx';
+import { Badge, Breadcrumb, Button, Card, DataStatusBadge, ErrorBox, FeedbackButton, SourceLine, Spinner, useToast } from '../components/ui.jsx';
 
 function Row({ label, children }) {
   return (
@@ -37,7 +37,7 @@ export default function PositionDetail() {
 
   return (
     <div className="space-y-4">
-      <Link to="/positions" className="text-[12.5px] text-slate-500 hover:text-brand-700">← 返回职位检索</Link>
+      <Breadcrumb items={[{ label: '职位匹配', to: '/match' }, { label: '完整职位表', to: '/positions' }, { label: '职位详情' }]} />
 
       <Card className="p-4">
         <div className="flex flex-wrap items-start justify-between gap-3">

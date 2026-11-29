@@ -45,6 +45,45 @@ export default function chatRoutes(db) {
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
+  const insertQa = db.prepare(`
+    INSERT INTO qa_history (user_id, question, answer, engine, sources_json, disclaimer)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+  const saveQa = (userId, question, answer, engine, sources, disclaimer) => {
+    try {
+      return Number(insertQa.run(
+        userId, question.slice(0, 500), String(answer || '').slice(0, 20000),
+        engine, JSON.stringify(sources || []), String(disclaimer || '').slice(0, 4000),
+      ).lastInsertRowid);
+    } catch (e) {
+      console.error('[chat] save qa failed:', e.message);
+      return null;
+    }
+  };
+
+  // ---------- 我的提问历史（持久化，按用户隔离） ----------
+  r.get('/chat/history', (req, res) => {
+    const rows = db.prepare(`
+      SELECT * FROM qa_history WHERE user_id = ? ORDER BY id DESC LIMIT 30
+    `).all(req.userId);
+    res.json({
+      items: rows.map((x) => ({
+        id: x.id, question: x.question, answer: x.answer, engine: x.engine,
+        sources: x.sources_json ? JSON.parse(x.sources_json) : [],
+        disclaimer: x.disclaimer, helpful: x.helpful, createdAt: x.created_at,
+      })),
+    });
+  });
+
+  r.post('/chat/history/:id/helpful', (req, res) => {
+    const helpful = req.body?.helpful === true ? 1 : req.body?.helpful === false ? 0 : null;
+    if (helpful === null) return res.status(400).json({ error: 'helpful 必须是 true 或 false' });
+    const info = db.prepare('UPDATE qa_history SET helpful = ? WHERE id = ? AND user_id = ?')
+      .run(helpful, Number(req.params.id), req.userId);
+    if (!info.changes) return res.status(404).json({ error: '记录不存在' });
+    res.json({ ok: true, helpful: Boolean(helpful) });
+  });
+
   // 热门问题（首页用；answers 由检索实时生成，不预置结论）
   r.get('/chat/examples', (req, res) => {
     res.json({
@@ -72,7 +111,7 @@ export default function chatRoutes(db) {
     const started = Date.now();
     const hits = retrievePolicy(db, question, { limit: 4 });
     const sources = dedupeSources(hits).map((s) => ({
-      short: s.short, title: s.title, url: s.url, publisher: s.publisher, published_at: s.published_at, coverage: s.coverage,
+      short: s.short, title: s.title, url: s.url, publisher: s.publisher, published_at: s.published_at, collected_at: s.fetched_at, coverage: s.coverage,
     }));
 
     const out = sse(res);
@@ -82,7 +121,10 @@ export default function chatRoutes(db) {
       const text = '已收录的官方原文（2027年度国考公告、报考指南，以及历年合格线公告、浙江省考公告）里，没有检索到能支撑这个问题的条款。\n\n为避免给你错误结论，这里不做推测。你可以换个说法再问一次，或者直接查阅原文。';
       out.send('meta', { engine: 'none', sources: [], aiEnabled: isAiEnabled(), model: MODEL });
       out.send('token', { text });
-      out.send('disclaimer', { text: '', note: '本题未检索到官方原文依据，因此不生成解读。' });
+      const note = '本题未检索到官方原文依据，因此不生成解读。';
+      out.send('disclaimer', { text: '', note });
+      const qaId = saveQa(req.userId, question, text, 'none', [], '');
+      out.send('saved', { id: qaId });
       out.send('done', { engine: 'none', latencyMs: Date.now() - started, logged: false });
       out.end();
       return;
@@ -101,7 +143,7 @@ export default function chatRoutes(db) {
       const body = [
         '当前服务端未配置 AI 解读（DEEPSEEK_API_KEY），下面直接给出检索到的官方原文，未做改写与解读。',
         '',
-        ...hits.slice(0, 3).map((h, i) => `【原文${i + 1}】${h.source.title}｜${h.heading}\n${h.content}`),
+        ...hits.slice(0, 3).map((h, i) => `【原文${i + 1}】${h.source.title}｜${h.heading}\n${h.content}`).flatMap((t, i) => (i ? ['---', t] : [t])),
         '',
         '以上为原文照录。如需 AI 解读，请由管理员在服务端配置 DEEPSEEK_API_KEY。',
       ].join('\n');
@@ -111,6 +153,8 @@ export default function chatRoutes(db) {
       const footer = buildFooter(sources);
       out.send('disclaimer', { text: footer });
       insertLog.run(req.userId, 'chat', 'retrieval', null, digest(question), digest(body), JSON.stringify(sources), footer, Date.now() - started);
+      const qaId = saveQa(req.userId, question, body, 'retrieval', sources, footer);
+      out.send('saved', { id: qaId });
       out.send('done', { engine: 'retrieval', latencyMs: Date.now() - started, logged: true });
       out.end();
       return;
@@ -157,6 +201,8 @@ export default function chatRoutes(db) {
 
     const composed = composeAnswer(acc, sources);
     insertLog.run(req.userId, 'chat', 'deepseek', MODEL, digest(question), digest(composed.content), JSON.stringify(sources), footer, Date.now() - started);
+    const qaId = saveQa(req.userId, question, acc, 'deepseek', sources, footer);
+    out.send('saved', { id: qaId });
     out.send('done', { engine: 'deepseek', latencyMs: Date.now() - started, logged: true, chars: acc.length });
     out.end();
   });
@@ -167,18 +213,18 @@ export default function chatRoutes(db) {
     if (question.length < 2) return res.status(400).json({ error: '问题太短了' });
     const hits = retrievePolicy(db, question, { limit: 4 });
     const sources = dedupeSources(hits).map((s) => ({
-      short: s.short, title: s.title, url: s.url, publisher: s.publisher, published_at: s.published_at,
+      short: s.short, title: s.title, url: s.url, publisher: s.publisher, published_at: s.published_at, collected_at: s.fetched_at,
     }));
     if (!hits.length) {
-      return res.json({
-        answer: null, sources: [], engine: 'none',
-        message: '已收录的官方原文中没有检索到依据，为避免误导不做回答。',
-      });
+      const message = '已收录的官方原文中没有检索到依据，为避免误导不做回答。';
+      const qaId = saveQa(req.userId, question, message, 'none', [], '');
+      return res.json({ answer: null, sources: [], engine: 'none', message, qaId });
     }
     if (!isAiEnabled()) {
       const body = hits.map((h, i) => `【原文${i + 1}】${h.source.title}｜${h.heading}\n${h.content}`).join('\n\n');
       const composed = composeAnswer(`${body}\n\n（未配置 DEEPSEEK_API_KEY，以上为原文照录，未做解读。）`, sources);
-      return res.json({ answer: composed.content, sources, engine: 'retrieval', disclaimer: composed.disclaimer });
+      const qaId = saveQa(req.userId, question, composed.content, 'retrieval', sources, composed.disclaimer);
+      return res.json({ answer: composed.content, sources, engine: 'retrieval', disclaimer: composed.disclaimer, qaId });
     }
     const { chatCompletion } = await import('../services/deepseek.js');
     const messages = [
@@ -187,7 +233,8 @@ export default function chatRoutes(db) {
     ];
     const out = await chatCompletion(messages);
     const composed = composeAnswer(out.content, sources);
-    res.json({ answer: composed.content, sources, engine: 'deepseek', model: out.model, disclaimer: composed.disclaimer });
+    const qaId = saveQa(req.userId, question, out.content, 'deepseek', sources, composed.disclaimer);
+    res.json({ answer: composed.content, sources, engine: 'deepseek', model: out.model, disclaimer: composed.disclaimer, qaId });
   });
 
   return r;

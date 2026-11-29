@@ -1,4 +1,4 @@
-# 考公信息助手（国考为主 + 已收录省份省考扩展）
+# 公考经纬（考公信息助手 · 国考为主 + 已收录省份省考扩展）
 
 一个可独立运行、可部署上线的考公信息工具。核心是四件事：
 
@@ -6,6 +6,24 @@
 2. **AI 解读带出处**：政策问答只依据入库的官方原文，检索不到就拒答；出处由**后端强制拼接**，模型改不掉。
 3. **个人状态可跟踪**：我的条件、AI/规则职位匹配、收藏岗位的 8 态报名状态机、待办清单，全部落库，刷新不丢。
 4. **反馈闭环**：任意数据条目可反馈「信息有误/过期」，状态 待处理 → 已采纳 → 已修复，站内可见，后台可改。
+
+### 界面结构（全站统一）
+
+固定顶部导航：首页 | 职位匹配 | 政策解读 | 时间线 | 博客交流 | 数据来源，右侧「开始匹配」。
+内容区最大宽度 1100px，主色 `#1e3a5f`，背景 `#f5f7fa`，卡片 8px 圆角、按钮 6px 圆角。
+
+| 路由 | 页面 | 说明 |
+|---|---|---|
+| `/` | 首页 | 只做导航中枢：主标题 + 4 张功能卡 + 已收录范围条，不放表单与热门问题 |
+| `/match` | 职位匹配 | 条件录入 + 可报/待确认/不可报三档 + 收藏 |
+| `/policy` | 政策解读 | 对话式提问 + 强制出处块 + 提问历史（落库） |
+| `/timeline` | 时间线 | 国考/浙江省考切换 + 纵向时间轴 + 待办 |
+| `/blog` | 博客交流 | 国考/省考分区 + 非官方提示条 + 先审后发 |
+| `/sources` | 数据来源 | 明细表 + 已收录范围 + 暂未覆盖清单 |
+| `/changelog` | 更新日志 | v1/v2/v3 三轮迭代 |
+| `/positions`、`/cutoffs`、`/favorites`、`/feedback`、`/admin` | 次级页 | 从功能页进入，不占导航位 |
+
+每条官方信息旁固定渲染「查看原文」（新标签打开）与「反馈问题」；UGC 区顶部固定「非官方」提示条。
 
 ---
 
@@ -32,7 +50,8 @@ npm run dev
 ```
 
 > `npm run seed` 会自动读取 `server/data/raw/positions-2027-national.xls`（官方招考简章原件），
-> 导入 19426 条职位（35691 人），并校验数量。重复执行会**清空业务表后重建**。
+> 导入 19426 条职位（35691 人），并校验数量。重复执行会**清空业务表后重建**（个人状态也会清空）。
+> Docker 镜像只在 `DB_PATH` 指向的数据库文件不存在时才灌数据，重新部署不会覆盖线上数据。
 
 ### 不配 API Key 也能跑
 
@@ -179,10 +198,10 @@ kaogong-assistant/
 │   │   └── app.db               SQLite（seed 生成，不入库）
 │   └── scripts/                 seed.js / import-positions.js
 ├── web/src/
-│   ├── pages/                   Home / Positions / PositionDetail / Cutoffs / Timeline /
-│   │                            Chat / Match / Profile / Favorites / Blog / PostDetail /
-│   │                            PostNew / Changelog / Sources / MyFeedback / Admin
-│   ├── components/              Layout / ui（Badge、SourceLine、Disclaimer、FeedbackDialog…）
+│   ├── pages/                   Home / Match / Policy / Timeline / Blog / PostDetail /
+│   │                            PostNew / Sources / Changelog / Positions / PositionDetail /
+│   │                            Cutoffs / Favorites / MyFeedback / Admin
+│   ├── components/              Layout / Icons / ui（Badge、SourceLine、Disclaimer、FeedbackDialog…）
 │   └── lib/                     api / format
 ├── Dockerfile · railway.json · .env.example
 ```
@@ -195,17 +214,21 @@ kaogong-assistant/
 | GET | `/api/positions/:id` | 职位详情 + 简章出处 + 该条反馈 |
 | GET | `/api/cutoffs` | 国考 6 年 + 浙江省考合格线 |
 | GET | `/api/province-scores` | 省考进面分（未收录时 `covered:false` + 原因） |
-| GET | `/api/timeline` | 时间节点 + 阶段判定 + 倒计时 |
-| POST | `/api/chat` | 政策问答，**SSE 流式**，`meta/token/disclaimer/done` 事件 |
+| GET | `/api/timeline` · `/api/timeline/cycles` | 时间节点 + 阶段判定 + 倒计时；可切换的考试批次 |
+| POST | `/api/chat` | 政策问答，**SSE 流式**，`meta/token/disclaimer/saved/done` 事件 |
 | POST | `/api/chat/sync` | 同上，非流式（便于测试） |
+| GET | `/api/chat/history` | 我的提问历史（按匿名会话隔离，落库） |
+| POST | `/api/chat/history/:id/helpful` | 这条回答有用 / 没用（落库） |
 | GET/PUT | `/api/profile` | 我的条件 |
 | POST | `/api/match` | 职位匹配（规则 + 可选 DeepSeek 复核） |
 | GET | `/api/favorites` · PATCH `/api/favorites/:id` | 收藏 + 8 态状态机 |
 | GET/POST/PATCH | `/api/todos` | 待办（可从时间节点一键生成） |
-| GET/POST | `/api/posts` · `/api/posts/:id/comments` | 交流区（UGC） |
+| GET/POST | `/api/posts` · `/api/posts/:id/comments` | 交流区（UGC，先审后发） |
+| GET | `/api/admin/posts?status=pending` | 待审核帖子（`x-admin-token`） |
+| PATCH | `/api/posts/:id` | 帖子状态机：草稿→待审核→已发布→已屏蔽；退回时附审核意见 |
 | POST | `/api/posts/:id/summary` | 长帖摘要（AI 或规则，标「基于用户原帖」） |
 | POST/GET | `/api/feedbacks` · `/api/feedbacks/mine` | 反馈闭环 |
-| GET/PATCH | `/api/admin/feedbacks` | 后台（`x-admin-token`） |
+| GET/PATCH | `/api/admin/feedbacks` | 反馈后台（`x-admin-token`） |
 | GET | `/api/meta/coverage` · `/api/meta/sources` · `/api/meta/changelog` | 已收录范围 / 数据来源 / 更新日志 |
 
 ---
@@ -216,3 +239,5 @@ kaogong-assistant/
 2. **专业匹配不做学科目录推断**：规则只判字面命中，未命中进「待确认」，避免误杀；准确判断仍需对照教育部专业目录或致电招录机关；
 3. **职位表是镜像文件**：官方原件在专题网站「相关下载」里，本产品导入的是公开镜像，标为 `mirror` 而非 `verified`，并在 UI 上写明；
 4. **匿名身份**：用 cookie 里的随机 token 区分用户，换浏览器/清 cookie 会丢失个人数据；没有账号体系。
+5. **没有配 DeepSeek Key 时**：政策解读为原文照录，不生成解读；职位匹配只用规则引擎，AI 复核跳过。页面会明确标注当前引擎。
+6. **帖子审核没有通知系统**：作者需在「博客交流 → 只看我发的」里查看审核状态与退回原因。

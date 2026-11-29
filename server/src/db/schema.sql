@@ -250,13 +250,15 @@ CREATE TABLE IF NOT EXISTS posts (
   topic_id     INTEGER REFERENCES topics(id),
   title        TEXT NOT NULL,
   body         TEXT NOT NULL,
-  status       TEXT NOT NULL DEFAULT 'published'
-               CHECK (status IN ('draft','published','approved','hidden')),
-  summary      TEXT,
-  summary_meta TEXT,
-  created_at   TEXT NOT NULL DEFAULT (datetime('now')),
-  published_at TEXT,
-  moderated_at TEXT
+  -- 先审后发：草稿 → 待审核 → 已发布；管理员可置为已屏蔽
+  status          TEXT NOT NULL DEFAULT 'pending'
+                  CHECK (status IN ('draft','pending','published','blocked')),
+  summary         TEXT,
+  summary_meta    TEXT,
+  moderation_note TEXT,
+  created_at      TEXT NOT NULL DEFAULT (datetime('now')),
+  published_at    TEXT,
+  moderated_at    TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_posts_zone ON posts(zone, status);
 
@@ -300,7 +302,21 @@ CREATE TABLE IF NOT EXISTS changelog_entries (
   sort_order  INTEGER NOT NULL DEFAULT 100
 );
 
--- ---------- 17. AI 调用审计 ----------
+-- ---------- 17. 政策提问历史（个人状态，持久化） ----------
+CREATE TABLE IF NOT EXISTS qa_history (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  question     TEXT NOT NULL,
+  answer       TEXT,
+  engine       TEXT,
+  sources_json TEXT,
+  disclaimer   TEXT,
+  helpful      INTEGER,                      -- 1 有用 / 0 没用 / NULL 未评价
+  created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_qa_user ON qa_history(user_id, id DESC);
+
+-- ---------- 18. AI 调用审计 ----------
 CREATE TABLE IF NOT EXISTS ai_logs (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id       INTEGER,

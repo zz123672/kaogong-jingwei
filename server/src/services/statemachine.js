@@ -5,8 +5,9 @@
  *    待报名 → 已报名 → 已缴费 → 已截止 → 已笔试 → 已出分 → 已进面 → 已录用
  *    规则：只能前进，不能倒退；任一早于"已截止"的状态可直接置为"已截止"（错过即事实）
  *    非法跳转在服务层拒绝（409），并写入 history 留痕
- * 2) 帖子状态（posts.status）
- *    草稿 → 已发布 → 已审核；任意状态可被管理员置为 hidden
+ * 2) 帖子状态（posts.status）—— 先审后发
+ *    草稿 → 待审核 → 已发布；管理员可把已发布置为已屏蔽
+ *    审核未通过：待审核 → 草稿（附审核意见，作者改完重新提交）
  */
 
 export const FAVORITE_FLOW = ['待报名', '已报名', '已缴费', '已截止', '已笔试', '已出分', '已进面', '已录用'];
@@ -33,21 +34,32 @@ export function canTransitFavorite(from, to) {
   return { ok: false, reason: `不允许从「${from}」直接跳到「${to}」，需按顺序推进` };
 }
 
-export const POST_FLOW = ['draft', 'published', 'approved'];
+export const POST_FLOW = ['draft', 'pending', 'published', 'blocked'];
 
 export const POST_STATUS_LABEL = {
   draft: '草稿',
+  pending: '待审核',
   published: '已发布',
-  approved: '已审核',
-  hidden: '已隐藏',
+  blocked: '已屏蔽',
 };
 
 export function canTransitPost(from, to, { isAdmin = false } = {}) {
-  if (to === 'hidden') return isAdmin ? { ok: true } : { ok: false, reason: '只有管理员可以隐藏帖子' };
-  if (isAdmin && to === 'approved' && from === 'published') return { ok: true };
-  if (from === 'draft' && to === 'published') return { ok: true };
-  if (from === 'hidden' && to === 'published') return { ok: true };
-  return { ok: false, reason: `不允许从「${POST_STATUS_LABEL[from]}」变为「${POST_STATUS_LABEL[to]}」` };
+  const deny = { ok: false, reason: `不允许从「${POST_STATUS_LABEL[from] || from}」变为「${POST_STATUS_LABEL[to] || to}」` };
+  if (from === to) return { ok: false, reason: '状态未变化' };
+
+  // 作者动作：草稿提交审核
+  if (from === 'draft' && to === 'pending') return { ok: true };
+
+  if (!isAdmin) {
+    return { ok: false, reason: '先审后发：帖子需要管理员审核后才能公开，只有管理员可以改变审核状态' };
+  }
+
+  // 管理员动作
+  if (from === 'pending' && to === 'published') return { ok: true };
+  if (from === 'pending' && to === 'draft') return { ok: true };   // 审核未通过，退回作者修改
+  if (from === 'published' && to === 'blocked') return { ok: true };
+  if (from === 'blocked' && to === 'published') return { ok: true }; // 误判可恢复
+  return deny;
 }
 
 /** 反馈状态：待处理 → 已采纳 → 已修复 */

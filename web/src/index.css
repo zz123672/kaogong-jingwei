@@ -9,28 +9,27 @@
 html, body, #root { height: 100%; }
 
 body {
-  @apply bg-[#f6f7f9] text-ink antialiased;
+  @apply bg-mist text-ink antialiased;
+  font-size: 14px;
   font-feature-settings: 'kern';
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* 让长文本（原文摘录、帖子）可读 */
-.readable { @apply text-[15px] leading-7 text-ink-soft; }
-.readable strong { @apply text-ink font-semibold; }
+/* 长文本（原文摘录、帖子） */
+.readable { @apply text-[14.5px] leading-[1.75] text-ink-soft; }
+.readable strong { @apply font-semibold text-ink; }
 
-/* 强制免责声明区的视觉锁定：左侧实线 + 浅底，明确"这是系统追加的" */
+/* 系统追加的免责声明：左侧实线 + 浅底，明确"这不是模型写的" */
 .disclaimer-block {
-  @apply mt-3 rounded-lg border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-[13px] leading-6 text-emerald-900;
+  @apply mt-3 border-l-2 border-emerald-600 bg-emerald-50/60 px-3 py-2.5 text-[12.5px] leading-6 text-emerald-900;
 }
 .disclaimer-block .lock-mark {
-  @apply mr-1 inline-flex items-center rounded bg-emerald-700 px-1.5 py-0.5 text-[10px] font-medium text-white align-middle;
+  @apply mr-1.5 inline-flex items-center rounded bg-emerald-700 px-1.5 py-0.5 align-middle text-[10px] font-medium text-white;
 }
 
-/* 滚动条 */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; border: 3px solid #f6f7f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; border: 3px solid #f5f7fa; }
 
-/* 骨架屏 */
 .skeleton { @apply animate-pulse rounded bg-slate-200/70; }
 
-/* 表格横向滚动在手机上更顺 */
 .table-scroll { -webkit-overflow-scrolling: touch; }
