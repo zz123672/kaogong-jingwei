@@ -21,7 +21,8 @@
 | `/blog` | 博客交流 | 国考/省考分区 + 非官方提示条 + 先审后发 |
 | `/sources` | 数据来源 | 明细表 + 已收录范围 + 暂未覆盖清单 |
 | `/login` | 登录 / 注册 | 邮箱 + 密码；未登录也能用，登录后数据跟着账号走 |
-| `/changelog` | 更新日志 | v1–v4 四轮迭代 |
+| `/reset` | 找回密码 | 邮箱收一次性链接 → 设置新密码 → 自动登录 |
+| `/changelog` | 更新日志 | v1–v5 五轮迭代 |
 | `/positions`、`/cutoffs`、`/favorites`、`/feedback`、`/admin` | 次级页 | 从功能页进入，不占导航位 |
 
 每条官方信息旁固定渲染「查看原文」（新标签打开）与「反馈问题」；UGC 区顶部固定「非官方」提示条。
@@ -191,8 +192,8 @@ kaogong-assistant/
 │   │   ├── index.js             启动入口
 │   │   ├── db/{schema.sql,index.js}
 │   │   ├── routes/              meta / positions / cutoffs / timeline / chat /
-│   │   │                        profile / match / favorites / todos / blog / feedbacks
-│   │   └── services/            deepseek / guard / retrieval / matcher / statemachine
+│   │   │                        profile / match / favorites / todos / blog / feedbacks / auth
+│   │   └── services/            deepseek / guard / retrieval / matcher / statemachine / auth / mailer
 │   ├── data/
 │   │   ├── *.json               数据源、原文、合格线、时间线、迭代记录
 │   │   ├── raw/                 官方原件（招考简章 xls、报考指南全文 txt）
@@ -201,7 +202,7 @@ kaogong-assistant/
 ├── web/src/
 │   ├── pages/                   Home / Match / Policy / Timeline / Blog / PostDetail /
 │   │                            PostNew / Sources / Changelog / Positions / PositionDetail /
-│   │                            Cutoffs / Favorites / MyFeedback / Admin / Login
+│   │                            Cutoffs / Favorites / MyFeedback / Admin / Login / Reset
 │   ├── components/              Layout / Icons / ui（Badge、SourceLine、Disclaimer、FeedbackDialog…）
 │   │                            AssistantMascot（智能体「经纬」，视频 + 表情图，四种状态）
 │   ├── assets/mascot/           形象视频（greet.mp4/webm）、静帧与三张表情图
@@ -267,6 +268,9 @@ python -m fontTools.subset 源字体.woff2 --text="国考职位匹配政策解�
 | POST | `/api/auth/register` | 邮箱注册（把当前匿名用户升级为账号，原数据保留） |
 | POST | `/api/auth/login` | 登录，成功换发新 token，旧 token 立即失效 |
 | POST | `/api/auth/logout` | 退出，清除会话 cookie |
+| POST | `/api/auth/forgot` | 申请重置链接（邮箱未注册也返回同样结果，防探测） |
+| GET | `/api/auth/reset/check?token=` | 校验链接是否有效，返回脱敏邮箱 |
+| POST | `/api/auth/reset` | 用一次性令牌设置新密码，成功后直接登录 |
 
 ---
 
@@ -281,11 +285,25 @@ python -m fontTools.subset 源字体.woff2 --text="国考职位匹配政策解�
   避免被用来探测哪些邮箱注册过；同一 IP + 邮箱连续失败 5 次锁 10 分钟。
 - 未登录仍可完整使用全站（匿名身份），只是数据绑在本机 cookie 上。
 
+### 找回密码
+
+流程是「申请链接 → 打开链接 → 设新密码」，不引入额外服务：
+
+1. `POST /api/auth/forgot` 生成 32 字节随机令牌，数据库**只存 sha256**（`password_resets.token_hash`），
+   有效期 30 分钟、一次一用；重新申请会作废旧链接。
+2. 服务端邮件里带 `PUBLIC_BASE_URL/reset?token=…`。SMTP 在 `.env` 里配置
+   （`SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS`/`MAIL_FROM`，QQ、163 邮箱填授权码即可）。
+3. **没配 SMTP 也能跑**：页面直接给出「打开重置链接」按钮（预览模式），方便本地演示；
+   生产环境默认不回传链接，除非显式设 `MAIL_PREVIEW=1`。
+4. 改完密码立即换发新 token 并登录，其它设备上的旧会话同时失效。
+5. 邮箱不存在时也返回同样的成功文案，避免这个接口变成账号探测器；
+   同一 IP 10 分钟最多 5 次、同一邮箱 60 秒 1 次，超出返回 429。
+
 ## 八、已知限制
 
 1. **省考进面分暂未收录**：需从各招录单位面试名单逐职位提取，站内明确显示「暂未覆盖」，不做假数据填充；
 2. **专业匹配不做学科目录推断**：规则只判字面命中，未命中进「待确认」，避免误杀；准确判断仍需对照教育部专业目录或致电招录机关；
 3. **职位表是镜像文件**：官方原件在专题网站「相关下载」里，本产品导入的是公开镜像，标为 `mirror` 而非 `verified`，并在 UI 上写明；
-4. **账号体系不含邮箱验证与找回**：注册只校验格式，不发验证邮件（`email_verified` 字段留作扩展）；忘记密码没有自助重置，只能换账号。不登录也能用，但数据绑在本机 cookie 上，换设备看不到。
+4. **账号体系不含邮箱验证**：注册只校验格式，不发验证邮件（`email_verified` 字段留作扩展）；找回密码已支持自助重置，但需要配置 SMTP 才会真的发信，未配置时为「页面上直接给链接」的预览模式。不登录也能用，但数据绑在本机 cookie 上，换设备看不到。
 5. **没有配 DeepSeek Key 时**：政策解读为原文照录，不生成解读；职位匹配只用规则引擎，AI 复核跳过。页面会明确标注当前引擎。
 6. **帖子审核没有通知系统**：作者需在「博客交流 → 只看我发的」里查看审核状态与退回原因。
