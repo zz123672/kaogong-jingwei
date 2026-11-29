@@ -246,6 +246,14 @@ export default function Login() {
             </Field>
           )}
 
+          {tab === 'login' && !done && (
+            <div className="!mt-1 text-right">
+              <Link to="/reset" className="text-[11.5px] text-slate-500 hover:text-navy hover:underline">
+                忘记密码？
+              </Link>
+            </div>
+          )}
+
           {err && <Notice tone={done ? 'ok' : 'error'}>{err}</Notice>}
           {!err && done && <Notice tone="ok">{done}</Notice>}
 
@@ -260,10 +268,16 @@ export default function Login() {
           {tab === 'register' ? (
             <>
               注册后，本机已有的收藏、待办与提问记录会归到这个账号下。
-              密码以加盐哈希存储，服务端不保存明文；忘记密码暂不支持自助重置。
+              密码以加盐哈希存储，服务端不保存明文。
             </>
           ) : (
-            <>忘记密码暂不支持自助重置，请使用注册时设置的密码。</>
+            <>
+              密码以加盐哈希存储，服务端不保存明文。
+              <Link to="/reset" className="ml-1 text-slate-500 hover:text-navy hover:underline">
+                忘记密码可以用邮箱重置
+              </Link>
+              。
+            </>
           )}
         </div>
       </div>

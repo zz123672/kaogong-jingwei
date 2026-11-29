@@ -17,6 +17,7 @@ import Sources from './pages/Sources.jsx';
 import MyFeedback from './pages/MyFeedback.jsx';
 import Admin from './pages/Admin.jsx';
 import Login from './pages/Login.jsx';
+import Reset from './pages/Reset.jsx';
 
 function NotFound() {
   return (
@@ -34,6 +35,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/reset" element={<Reset />} />
           <Route path="/match" element={<Match />} />
           <Route path="/policy" element={<Policy />} />
           <Route path="/chat" element={<Navigate to="/policy" replace />} />

@@ -171,6 +171,20 @@ CREATE TABLE IF NOT EXISTS users (
   created_at       TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- ---------- 9.1 密码重置令牌 ----------
+-- 只存 token 的 sha256，不存明文：数据库泄露也无法直接用来改密码。
+-- 一次一用（used_at 非空即失效），有效期 30 分钟；同一用户重新申请时旧令牌作废。
+CREATE TABLE IF NOT EXISTS password_resets (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash  TEXT NOT NULL UNIQUE,
+  expires_at  TEXT NOT NULL,
+  used_at     TEXT,
+  request_ip  TEXT,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_password_resets_user ON password_resets(user_id);
+
 -- ---------- 10. 我的条件 ----------
 CREATE TABLE IF NOT EXISTS profiles (
   user_id         INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,

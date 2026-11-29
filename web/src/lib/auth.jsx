@@ -46,6 +46,19 @@ export function AuthProvider({ children }) {
     await refresh();
   }, [refresh]);
 
+  /** 申请重置邮件（邮箱不存在也返回成功，避免探测） */
+  const forgotPassword = useCallback(async (email) => api.post('/auth/forgot', { email }), []);
+
+  /** 校验重置链接是否还有效 */
+  const checkResetToken = useCallback(async (token) => api.get(`/auth/reset/check?token=${encodeURIComponent(token)}`), []);
+
+  /** 提交新密码，成功后服务端直接下发会话，无需再登录一次 */
+  const resetPassword = useCallback(async (token, password) => {
+    const d = await api.post('/auth/reset', { token, password });
+    setUser(d.user);
+    return d;
+  }, []);
+
   return (
     <AuthCtx.Provider
       value={{
@@ -56,6 +69,9 @@ export function AuthProvider({ children }) {
         login,
         register,
         logout,
+        forgotPassword,
+        checkResetToken,
+        resetPassword,
       }}
     >
       {children}
