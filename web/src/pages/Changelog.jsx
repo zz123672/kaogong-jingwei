@@ -15,7 +15,7 @@ export default function Changelog() {
       <Breadcrumb items={[{ label: '更新日志' }]} />
       <PageHeader
         title="更新日志"
-        desc="三轮迭代，每轮都按「依据 → 改了什么 → 效果如何」写清楚。依据只写可核实的事实：官方公告的发布时间、原文条款，以及导入和核验数据时实际发现的问题。"
+        desc="四轮迭代，每轮都按「依据 → 改了什么 → 效果如何」写清楚。依据只写可核实的事实：官方公告的发布时间、原文条款，以及导入和核验数据时实际发现的问题。"
       />
 
       <ErrorBox error={error} onRetry={refetch} />
