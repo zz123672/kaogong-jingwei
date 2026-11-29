@@ -1,0 +1,14 @@
+[
+  { "cycle": "gk2027", "stage": "注册认证", "title": "专题网站注册 + 实名实人认证（电子社保卡）", "start_at": "2026-10-14T08:00:00+08:00", "end_at": "2026-10-23T18:00:00+08:00", "note": "未完成注册认证无法提交报考申请；确有问题可拨 010-12370", "sort_order": 10, "confirmed": 1, "doc": "doc_announce_2027" },
+  { "cycle": "gk2027", "stage": "报名", "title": "提交报考申请（每次只能选报1个职位）", "start_at": "2026-10-15T08:00:00+08:00", "end_at": "2026-10-24T18:00:00+08:00", "note": "10月24日18:00 后不可再改报", "sort_order": 20, "confirmed": 1, "doc": "doc_announce_2027" },
+  { "cycle": "gk2027", "stage": "资格审查", "title": "招录机关审查报考资格", "start_at": "2026-10-15T08:00:00+08:00", "end_at": "2026-10-26T18:00:00+08:00", "note": "通过审查后不能再报考其他职位", "sort_order": 30, "confirmed": 1, "doc": "doc_announce_2027" },
+  { "cycle": "gk2027", "stage": "报名序号", "title": "查询报名序号", "start_at": "2026-10-28T08:00:00+08:00", "end_at": null, "note": "报名确认和打印准考证都需要该序号，务必牢记", "sort_order": 40, "confirmed": 1, "doc": "doc_announce_2027" },
+  { "cycle": "gk2027", "stage": "缴费", "title": "网上报名确认并缴费", "start_at": "2026-11-01T00:00:00+08:00", "end_at": "2026-11-06T23:59:59+08:00", "note": "逾期未确认缴费视为自动放弃报考资格", "sort_order": 50, "confirmed": 1, "doc": "doc_announce_2027" },
+  { "cycle": "gk2027", "stage": "准考证", "title": "网上打印准考证", "start_at": "2026-11-23T00:00:00+08:00", "end_at": "2026-11-29T15:00:00+08:00", "note": "考试开始15分钟后迟到考生禁止进入考场", "sort_order": 60, "confirmed": 1, "doc": "doc_announce_2027" },
+  { "cycle": "gk2027", "stage": "笔试", "title": "公共科目笔试（全国同时举行）", "start_at": "2026-11-29T09:00:00+08:00", "end_at": "2026-11-29T17:00:00+08:00", "note": "2027年度国考计划招录3.57万人，19426个职位", "sort_order": 70, "confirmed": 1, "doc": "doc_announce_2027" },
+  { "cycle": "gk2027", "stage": "成绩", "title": "笔试成绩查询与合格分数线公布", "start_at": null, "end_at": null, "note": "官方尚未公布具体日期。往年一般在次年1月中旬，本产品不预测日期，公布后第一时间更新。", "sort_order": 80, "confirmed": 0, "doc": "doc_announce_2027" },
+  { "cycle": "gk2027", "stage": "面试", "title": "面试公告与面试", "start_at": null, "end_at": null, "note": "由各招录机关组织实施，官方尚未公布。", "sort_order": 90, "confirmed": 0, "doc": "doc_announce_2027" },
+
+  { "cycle": "zj2026", "stage": "成绩", "title": "笔试成绩查询开放（浙江省公务员考试录用网）", "start_at": "2026-01-16T16:00:00+08:00", "end_at": null, "note": "同时公布报考职位排名", "sort_order": 10, "confirmed": 1, "doc": "doc_zj_cutoff_2026" },
+  { "cycle": "zj2026", "stage": "面试", "title": "全省公务员四级联考面试", "start_at": "2026-03-07T08:00:00+08:00", "end_at": "2026-03-08T18:00:00+08:00", "note": "面试前需先完成体能测评的职位见公告第四条", "sort_order": 20, "confirmed": 1, "doc": "doc_zj_cutoff_2026" }
+]

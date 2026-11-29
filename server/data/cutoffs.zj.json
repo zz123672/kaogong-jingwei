@@ -1,0 +1,8 @@
+[
+  { "cycle": "zj2026", "doc": "doc_zj_cutoff_2026", "category": "全省公务员四级联考 · 综合类职位", "total": 105, "note": "按公共科目两科总分105分划定" },
+  { "cycle": "zj2026", "doc": "doc_zj_cutoff_2026", "category": "全省公务员四级联考 · 基层类职位", "total": 100, "note": "按公共科目两科总分100分划定" },
+  { "cycle": "zj2026", "doc": "doc_zj_cutoff_2026", "category": "全省公务员四级联考 · 行政执法类职位（不含公安机关执法勤务类）", "total": 100, "note": "按公共科目两科总分100分划定" },
+  { "cycle": "zj2026", "doc": "doc_zj_cutoff_2026", "category": "公安机关执法勤务类职位", "total": 50, "note": "按公共科目及公安专业知识三个科目合成百分制总分50分划定，不可与两科总分线直接比较" },
+  { "cycle": "zj2026", "doc": "doc_zj_cutoff_2026", "category": "乡镇（街道）机关面向优秀村干部职位", "total": 100, "note": "按公共科目及综合应用能力两科总分100分（含公告规定加分）划定" },
+  { "cycle": "zj2026", "doc": "doc_zj_cutoff_2026", "category": "浙江省机关单位公开遴选和公开选调公务员", "total": 55, "note": "遴选/选调单独划线，不属于四级联考" }
+]

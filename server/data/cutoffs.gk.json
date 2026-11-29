@@ -1,0 +1,31 @@
+[
+  { "cycle": "gk2026", "doc": "doc_cutoff_2026", "category": "中央机关和省级（含副省级）直属机构综合管理类职位", "total": 105, "xingce": 60, "note": null },
+  { "cycle": "gk2026", "doc": "doc_cutoff_2026", "category": "市（地）级和县（区）级直属机构综合管理类职位、行政执法类职位", "total": 95, "xingce": 50, "note": null },
+  { "cycle": "gk2026", "doc": "doc_cutoff_2026", "category": "西部地区和艰苦边远地区市（地）/县（区）级职位、定向招录服务基层项目人员及退役士兵职位、非通用语职位、特殊专业职位", "total": 90, "xingce": 45, "note": "涉及山西、内蒙古、吉林、黑龙江、广西、重庆、四川、贵州、云南、西藏、陕西、甘肃、青海、宁夏、新疆等15个省区市" },
+  { "cycle": "gk2026", "doc": "doc_cutoff_2026", "category": "专业科目笔试（金融监管总局及派出机构、证监会及派出机构、公安机关人民警察职位）", "total": null, "xingce": null, "specialty": 45, "note": "仅专业科目单科线" },
+
+  { "cycle": "gk2025", "doc": "doc_cutoff_2025", "category": "中央机关和省级（含副省级）直属机构综合管理类职位", "total": 105, "xingce": 60, "note": null },
+  { "cycle": "gk2025", "doc": "doc_cutoff_2025", "category": "市（地）级和县（区）级直属机构综合管理类职位、行政执法类职位", "total": 95, "xingce": 50, "note": null },
+  { "cycle": "gk2025", "doc": "doc_cutoff_2025", "category": "西部地区和艰苦边远地区市（地）/县（区）级职位、定向招录服务基层项目人员及退役士兵职位、非通用语职位、特殊专业职位", "total": 90, "xingce": 45, "note": null },
+  { "cycle": "gk2025", "doc": "doc_cutoff_2025", "category": "专业科目笔试（金融监管总局及派出机构、证监会及派出机构、公安机关人民警察职位）", "total": null, "xingce": null, "specialty": 45, "note": "仅专业科目单科线" },
+
+  { "cycle": "gk2024", "doc": "doc_cutoff_2024", "category": "中央机关和省级（含副省级）直属机构综合管理类职位", "total": 105, "xingce": 60, "note": null },
+  { "cycle": "gk2024", "doc": "doc_cutoff_2024", "category": "市（地）级和县（区）级直属机构综合管理类职位、行政执法类职位", "total": 95, "xingce": 50, "note": null },
+  { "cycle": "gk2024", "doc": "doc_cutoff_2024", "category": "西部地区和艰苦边远地区市（地）/县（区）级职位、定向招录服务基层项目人员及退役士兵职位、非通用语职位、特殊专业职位", "total": 90, "xingce": 45, "note": null },
+  { "cycle": "gk2024", "doc": "doc_cutoff_2024", "category": "专业科目笔试（金融监管总局及派出机构、证监会及派出机构、公安机关人民警察职位）", "total": null, "xingce": null, "specialty": 45, "note": "仅专业科目单科线" },
+
+  { "cycle": "gk2023", "doc": "doc_cutoff_2023", "category": "中央机关和省级（含副省级）直属机构综合管理类职位", "total": 105, "xingce": 60, "note": "原文表述为“总分不低于105分，且行测不低于60分”" },
+  { "cycle": "gk2023", "doc": "doc_cutoff_2023", "category": "市（地）级和县（区）级直属机构综合管理类职位、行政执法类职位", "total": 95, "xingce": 50, "note": null },
+  { "cycle": "gk2023", "doc": "doc_cutoff_2023", "category": "西部地区和艰苦边远地区市（地）/县（区）级职位、定向招录服务基层项目人员及退役士兵职位、非通用语职位、特殊专业职位", "total": 90, "xingce": 45, "note": "该年度定向招录对象表述为大学生村官、“三支一扶”等服务基层项目人员" },
+  { "cycle": "gk2023", "doc": "doc_cutoff_2023", "category": "专业科目笔试（中国银保监会及派出机构、证监会及派出机构、公安机关人民警察职位）", "total": null, "xingce": null, "specialty": 45, "note": "该年度机构名称为“中国银保监会”，后改为金融监管总局" },
+
+  { "cycle": "gk2022", "doc": "doc_cutoff_2022", "category": "中央机关和省级（含副省级）直属机构综合管理类职位", "total": 105, "xingce": 60, "note": null },
+  { "cycle": "gk2022", "doc": "doc_cutoff_2022", "category": "市（地）级和县（区）级直属机构综合管理类职位、行政执法类职位", "total": 95, "xingce": 50, "note": null },
+  { "cycle": "gk2022", "doc": "doc_cutoff_2022", "category": "西部地区和艰苦边远地区市（地）/县（区）级职位、定向招录服务基层项目人员及退役士兵职位、非通用语职位、特殊专业职位", "total": 90, "xingce": 45, "note": null },
+  { "cycle": "gk2022", "doc": "doc_cutoff_2022", "category": "专业科目笔试（中国银保监会及派出机构、证监会及派出机构、公安机关人民警察职位）", "total": null, "xingce": null, "specialty": 45, "note": null },
+
+  { "cycle": "gk2021", "doc": "doc_cutoff_2021", "category": "中央机关和省级（含副省级）直属机构职位（该年度未细分综合管理类/行政执法类）", "total": 105, "xingce": 60, "note": "2021年度采取“分层划线”，原文按机构层级划线，未单列行政执法类" },
+  { "cycle": "gk2021", "doc": "doc_cutoff_2021", "category": "市（地）级和县（区）级直属机构职位（该年度未细分类别）", "total": 95, "xingce": 50, "note": null },
+  { "cycle": "gk2021", "doc": "doc_cutoff_2021", "category": "西部地区和艰苦边远地区市（地）/县（区）级职位、定向招录服务基层项目人员及退役士兵职位、非通用语职位、特殊专业职位", "total": 90, "xingce": 45, "note": null },
+  { "cycle": "gk2021", "doc": "doc_cutoff_2021", "category": "专业科目笔试（中国银保监会、证监会、公安机关人民警察职位）", "total": null, "xingce": null, "specialty": 45, "note": null }
+]

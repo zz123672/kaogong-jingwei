@@ -1,0 +1,28 @@
+[
+  { "code": "gk2021", "label": "2021年度国家公务员考试", "exam_type": "national", "region": "全国", "year": 2021, "status": "archived", "source": "gk_national", "coverage_note": "仅收录笔试合格分数线" },
+  { "code": "gk2022", "label": "2022年度国家公务员考试", "exam_type": "national", "region": "全国", "year": 2022, "status": "archived", "source": "gk_national", "coverage_note": "仅收录笔试合格分数线" },
+  { "code": "gk2023", "label": "2023年度国家公务员考试", "exam_type": "national", "region": "全国", "year": 2023, "status": "archived", "source": "gk_national", "coverage_note": "仅收录笔试合格分数线" },
+  { "code": "gk2024", "label": "2024年度国家公务员考试", "exam_type": "national", "region": "全国", "year": 2024, "status": "archived", "source": "gk_national", "coverage_note": "仅收录笔试合格分数线" },
+  { "code": "gk2025", "label": "2025年度国家公务员考试", "exam_type": "national", "region": "全国", "year": 2025, "status": "archived", "source": "gk_national", "coverage_note": "仅收录笔试合格分数线" },
+  { "code": "gk2026", "label": "2026年度国家公务员考试", "exam_type": "national", "region": "全国", "year": 2026, "status": "closed", "source": "gk_national", "coverage_note": "仅收录笔试合格分数线" },
+  {
+    "code": "gk2027",
+    "label": "2027年度国家公务员考试",
+    "exam_type": "national",
+    "region": "全国",
+    "year": 2027,
+    "status": "open",
+    "source": "gk_national",
+    "coverage_note": "已收录：职位表全量19426个职位、招考公告、报考指南全文、报名至笔试全部官方时间节点。成绩与面试节点官方尚未公布。"
+  },
+  {
+    "code": "zj2026",
+    "label": "2026年度浙江省公务员考试（省考）",
+    "exam_type": "province",
+    "region": "浙江省",
+    "year": 2026,
+    "status": "archived",
+    "source": "zj_province",
+    "coverage_note": "已收录：分类别笔试合格分数线、成绩查询与面试安排。未收录：各职位进面最低分。"
+  }
+]
