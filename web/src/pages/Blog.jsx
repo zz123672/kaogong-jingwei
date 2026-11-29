@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useFetch } from '../lib/api.js';
-import { Badge, Card, Button, Spinner, ErrorBox, UgcBanner, Tabs, SectionTitle } from '../components/ui.jsx';
+import { Badge, Card, Button, Spinner, ErrorBox, Tabs, SectionTitle } from '../components/ui.jsx';
 
 export default function Blog() {
   const [zone, setZone] = useState('national');
@@ -19,7 +19,6 @@ export default function Blog() {
         <Link to="/blog/new"><Button>发帖</Button></Link>
       </div>
 
-      <UgcBanner />
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Tabs

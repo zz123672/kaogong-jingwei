@@ -75,7 +75,29 @@ export default function Match() {
 
       {!complete && !profile.loading && (
         <Card className="border-amber-200 bg-amber-50 p-4 text-[13px] text-amber-900">
-          还没填「我的条件」。匹配需要学历、专业、政治面貌、应届身份四项，<Link to="/profile" className="underline">去填写 →</Link>
+          还没填「我的条件」。匹配需要学历、专业、政治面貌、应届身份四项，
+          <Link to="/profile" className="mx-1 underline">去填写 →</Link>
+        </Card>
+      )}
+
+      {!complete && !profile.loading && (
+        <Card className="p-4">
+          <div className="text-[13px] font-semibold">匹配会给你什么</div>
+          <div className="mt-2 grid gap-2 sm:grid-cols-3">
+            {[
+              { t: '可报', d: '学历、政治面貌、基层年限、应届身份全部符合，且专业在简章原文里直接命中', tone: 'official' },
+              { t: '待确认', d: '硬条件都过，但专业只“字面相关”，需要你对照专业目录或打电话确认', tone: 'warn' },
+              { t: '不可报', d: '有硬条件明确不符（如仅限硕士、要求党员、要求 2 年基层经历）', tone: 'slate' },
+            ].map((x) => (
+              <div key={x.t} className="rounded-lg border border-slate-200 p-3">
+                <Badge tone={x.tone}>{x.t}</Badge>
+                <p className="mt-1.5 text-[12px] leading-6 text-slate-500">{x.d}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-[11.5px] leading-6 text-slate-400">
+            每条结果都会附上简章原文片段和官方链接；结果会存进数据库，刷新、换页都不丢。
+          </p>
         </Card>
       )}
 

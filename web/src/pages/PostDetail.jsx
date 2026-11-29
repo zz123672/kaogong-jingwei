@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, useFetch } from '../lib/api.js';
-import { Badge, Card, Button, Spinner, ErrorBox, UgcBanner, useToast, FeedbackButton } from '../components/ui.jsx';
+import { Badge, Card, Button, Spinner, ErrorBox, useToast, FeedbackButton } from '../components/ui.jsx';
 
 export default function PostDetail() {
   const { id } = useParams();
@@ -52,7 +52,6 @@ export default function PostDetail() {
   return (
     <div className="space-y-4">
       <Link to="/blog" className="text-[12.5px] text-slate-500 hover:text-brand-700">← 返回交流区</Link>
-      <UgcBanner />
 
       <Card className="p-4">
         <div className="flex flex-wrap items-center gap-1.5">

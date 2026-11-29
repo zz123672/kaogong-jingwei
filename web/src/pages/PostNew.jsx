@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, useFetch } from '../lib/api.js';
-import { Card, Button, UgcBanner, useToast, Badge } from '../components/ui.jsx';
+import { Card, Button, useToast, Badge } from '../components/ui.jsx';
 
 export default function PostNew() {
   const nav = useNavigate();
@@ -26,7 +26,6 @@ export default function PostNew() {
   return (
     <div className="space-y-4">
       <h1 className="text-[20px] font-semibold tracking-tight">发帖</h1>
-      <UgcBanner />
 
       <Card className="p-4">
         <div className="grid gap-3">

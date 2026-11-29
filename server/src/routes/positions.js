@@ -49,7 +49,6 @@ export default function positionsRoutes(db) {
     const sql = `SELECT * FROM positions WHERE ${where.join(' AND ')}`;
     let rows = db.prepare(sql).all(params);
 
-    const eduReq = education ? parseEduRequirement('') : null;
     const notes = [];
 
     if (education) {
