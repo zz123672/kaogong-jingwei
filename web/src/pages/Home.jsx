@@ -37,7 +37,7 @@ export default function Home() {
   return (
     <div>
       {/* 主视觉：只讲产品是什么，不放任何操作表单。右侧留给智能体形象 */}
-      <section className="relative mx-auto max-w-[980px] px-4 pb-10 pt-12 sm:pb-[140px] sm:pt-16">
+      <section className="relative mx-auto max-w-[980px] px-4 pb-10 pt-12 sm:pb-[250px] sm:pt-16">
         <div className="text-center">
           <h1 className="fade-up font-serif-cn text-[25px] font-semibold leading-[1.42] tracking-[0.01em] text-navy sm:text-[42px] sm:leading-[1.28]">
             <span className="whitespace-nowrap">国考职位匹配</span>
@@ -54,11 +54,30 @@ export default function Home() {
           </p>
         </div>
 
-        {/* 智能体「经纬」：标题下方、卡片上方的右侧 */}
-        <div className="absolute bottom-5 right-5 hidden text-center sm:block">
-          <AssistantAvatar />
-          <div className="mt-1 text-[10.5px] tracking-[0.08em] text-slate-400">AI 助手 · 经纬</div>
-        </div>
+        {/* 智能体「经纬」：标题下方、卡片上方的右侧。
+            台词放左侧而非头顶——头顶会撞到标题末尾，左侧与标题不在同一水平线 */}
+        <Link
+          to="/policy"
+          aria-label="向 AI 助手「经纬」提问"
+          className="group absolute bottom-4 right-3 hidden select-none items-center gap-2.5 sm:flex"
+        >
+          <div className="relative mb-6 max-w-[200px] rounded-lg border border-line bg-white px-3 py-2.5 text-left shadow-card transition-colors group-hover:border-navy/30">
+            <p className="text-[12.5px] leading-[1.65] text-slate-600">
+              报哪个、能不能报，问我就行
+            </p>
+            <p className="mt-1 text-[10.5px] tracking-[0.04em] text-slate-400">
+              经纬 · AI 助手
+            </p>
+            {/* 指向形象的三角 */}
+            <span
+              className="absolute -right-[5px] top-[22px] h-2 w-2 rotate-45 border-r border-t border-line bg-white transition-colors group-hover:border-navy/30"
+              aria-hidden="true"
+            />
+          </div>
+          <span className="block transition-transform duration-300 group-hover:-translate-y-1">
+            <AssistantAvatar size={164} />
+          </span>
+        </Link>
       </section>
 
       {/* 四个功能入口：等高、单行说明、只有一个视觉重心 */}

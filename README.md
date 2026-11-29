@@ -202,11 +202,30 @@ kaogong-assistant/
 │   │                            PostNew / Sources / Changelog / Positions / PositionDetail /
 │   │                            Cutoffs / Favorites / MyFeedback / Admin
 │   ├── components/              Layout / Icons / ui（Badge、SourceLine、Disclaimer、FeedbackDialog…）
-│   │                            AssistantAvatar（首页智能体形象，纯 SVG）
+│   │                            AssistantAvatar（智能体「经纬」，纯 SVG，四种表情）
 │   └── lib/                     api / format
 ├── web/public/fonts/            标题用思源宋体子集（woff2，19KB）
 ├── Dockerfile · railway.json · .env.example
 ```
+
+### 关于智能体形象「经纬」
+
+首页右下角那个戴学士帽的机器人是纯 SVG 手绘（`web/src/components/AssistantAvatar.jsx`），
+没有任何位图资源，改主色只需换文件顶部的 `NAVY` / `FLUOR` 两个常量。
+
+`mood` 支持四种状态，对应设定稿的四格：
+
+| mood | 屏幕内容 | 用途 |
+| --- | --- | --- |
+| `happy`（默认） | 拱形眼 + 微笑 | 首页、欢迎态 |
+| `think` | 单眼 + 省略号 | 等待模型响应 |
+| `loading` | 旋转圆环 | 检索中 |
+| `error` | XX 眼 + 警告三角 | AI 不可用 |
+
+动效（眨眼、嘴开合、流苏摆动、加载环）**全部用定时器改属性实现，没有用 CSS animation 或 SMIL**。
+原因：父元素带 CSS 动画时，软件渲染路径下整个 SVG 不会进入光栅化（截图全白）；
+SMIL 在 headless 下首帧也会被延迟。这个坑踩过两次，改属性是最稳的。
+系统开启「减少动态效果」后所有动效自动关闭。
 
 ### 关于标题字体
 
