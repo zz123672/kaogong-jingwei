@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { IconMenu, IconClose } from './Icons.jsx';
+import { useAuth, displayName } from '../lib/auth.jsx';
 
 const NAV = [
   { to: '/', label: '首页', end: true },
@@ -11,9 +12,110 @@ const NAV = [
   { to: '/sources', label: '数据来源' },
 ];
 
+/** 名字首字做头像，避免额外加载图片 */
+function Avatar({ name }) {
+  return (
+    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-navy/8 text-[11px] font-medium text-navy">
+      {(name || '匿').slice(0, 1)}
+    </span>
+  );
+}
+
+function AccountMenu() {
+  const { user, isAuthed, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const ref = useRef(null);
+  const loc = useLocation();
+
+  useEffect(() => setOpen(false), [loc.pathname]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  if (!isAuthed) {
+    return (
+      <Link
+        to="/login"
+        className="flex h-8 items-center rounded-md border border-line px-3 text-[13px] text-slate-600 transition-colors hover:border-navy/40 hover:text-navy"
+      >
+        登录
+      </Link>
+    );
+  }
+
+  const name = displayName(user);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="flex h-8 items-center gap-1.5 rounded-md px-1.5 text-[13px] text-slate-700 transition-colors hover:bg-mist"
+      >
+        <Avatar name={name} />
+        <span className="max-w-[92px] truncate">{name}</span>
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 top-[calc(100%+6px)] w-[188px] overflow-hidden rounded-md border border-line bg-white py-1 shadow-card"
+        >
+          <div className="border-b border-line px-3 py-2">
+            <div className="truncate text-[12.5px] font-medium text-ink">{name}</div>
+            <div className="mt-0.5 truncate text-[11px] text-slate-400">{user.email}</div>
+          </div>
+          <Link to="/favorites" className="block px-3 py-2 text-[13px] text-slate-600 hover:bg-mist hover:text-navy">
+            我的收藏
+          </Link>
+          <Link to="/feedback" className="block px-3 py-2 text-[13px] text-slate-600 hover:bg-mist hover:text-navy">
+            我的反馈
+          </Link>
+          <Link to="/login" className="block px-3 py-2 text-[13px] text-slate-600 hover:bg-mist hover:text-navy">
+            账号与登录
+          </Link>
+          <button
+            type="button"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await logout();
+                setOpen(false);
+              } finally {
+                setBusy(false);
+              }
+            }}
+            className="block w-full border-t border-line px-3 py-2 text-left text-[13px] text-slate-500 hover:bg-mist hover:text-navy disabled:opacity-60"
+          >
+            {busy ? '退出中…' : '退出登录'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function Layout() {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
+  const { isAuthed, user } = useAuth();
 
   useEffect(() => {
     setOpen(false);
@@ -46,12 +148,15 @@ export default function Layout() {
             ))}
           </nav>
 
-          <Link
-            to="/match"
-            className="ml-auto hidden h-8 items-center rounded-md bg-navy px-3.5 text-[13px] font-medium text-white hover:bg-navy-dark lg:ml-3 lg:inline-flex"
-          >
-            开始匹配
-          </Link>
+          <div className="ml-3 hidden items-center gap-2 lg:flex">
+            <Link
+              to="/match"
+              className="flex h-8 items-center rounded-md bg-navy px-3.5 text-[13px] font-medium text-white hover:bg-navy-dark"
+            >
+              开始匹配
+            </Link>
+            <AccountMenu />
+          </div>
 
           <button
             className="ml-auto rounded-md p-1.5 text-slate-600 hover:bg-slate-100 lg:hidden"
@@ -84,6 +189,19 @@ export default function Layout() {
               className="mt-2 flex h-9 items-center justify-center rounded-md bg-navy text-[13.5px] font-medium text-white"
             >
               开始匹配
+            </Link>
+            <Link
+              to="/login"
+              className="mt-2 flex h-9 items-center justify-center gap-2 rounded-md border border-line text-[13.5px] text-slate-700"
+            >
+              {isAuthed ? (
+                <>
+                  <Avatar name={displayName(user)} />
+                  <span className="max-w-[140px] truncate">{displayName(user)}</span>
+                </>
+              ) : (
+                '登录 / 注册'
+              )}
             </Link>
           </div>
         )}

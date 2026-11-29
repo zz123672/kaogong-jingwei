@@ -156,11 +156,19 @@ CREATE TABLE IF NOT EXISTS policy_chunks (
 CREATE INDEX IF NOT EXISTS idx_chunks_doc ON policy_chunks(doc_id);
 
 -- ---------- 9. 用户（匿名 token，无需注册即可持久化） ----------
+-- 匿名用户先建行（token 认人），注册后升级为邮箱账号：补 email / password_hash。
+-- email 允许为空（匿名用户），唯一性由部分唯一索引保证。
+-- 注意：该索引不能写在这里 —— 老库的 users 表还没有 email 列，
+-- 会在补列之前执行而报错，统一在 db/index.js 的 migrateUsersAccount 里创建。
 CREATE TABLE IF NOT EXISTS users (
-  id         INTEGER PRIMARY KEY AUTOINCREMENT,
-  token      TEXT NOT NULL UNIQUE,
-  nickname   TEXT,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  id               INTEGER PRIMARY KEY AUTOINCREMENT,
+  token            TEXT NOT NULL UNIQUE,
+  nickname         TEXT,
+  email            TEXT,
+  password_hash    TEXT,
+  email_verified   INTEGER NOT NULL DEFAULT 0,
+  last_login_at    TEXT,
+  created_at       TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
 -- ---------- 10. 我的条件 ----------

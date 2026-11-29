@@ -1,15 +1,16 @@
 import 'dotenv/config';
 import express from 'express';
 import cookieParser from 'cookie-parser';
-import crypto from 'node:crypto';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { getDb, initSchema } from './db/index.js';
 import { isAiEnabled, MODEL } from './services/deepseek.js';
+import { SESSION_COOKIE, setSession, newToken } from './services/auth.js';
 
 import metaRoutes from './routes/meta.js';
+import authRoutes from './routes/auth.js';
 import positionsRoutes from './routes/positions.js';
 import cutoffsRoutes from './routes/cutoffs.js';
 import timelineRoutes from './routes/timeline.js';
@@ -32,27 +33,23 @@ export function createApp() {
   app.use(express.json({ limit: '256kb' }));
   app.use(cookieParser());
 
-  // ---------- 匿名会话：cookie 里存随机 token，用户无需注册也能持久化个人状态 ----------
-  const findUser = db.prepare('SELECT id, nickname FROM users WHERE token = ?');
+  // ---------- 会话：cookie 里存随机 token。
+  // 未注册用户也能用（匿名身份承载收藏/待办），注册后同一行升级为邮箱账号 ----------
+  const findUser = db.prepare('SELECT id, nickname, email FROM users WHERE token = ?');
   const createUser = db.prepare('INSERT INTO users (token) VALUES (?)');
 
   app.use('/api', (req, res, next) => {
-    const COOKIE = 'gk_uid';
-    let token = req.cookies?.[COOKIE];
+    const token = req.cookies?.[SESSION_COOKIE];
     let row = token ? findUser.get(token) : null;
     if (!row) {
-      token = crypto.randomUUID();
-      const info = createUser.run(token);
-      row = { id: Number(info.lastInsertRowid), nickname: null };
-      res.cookie(COOKIE, token, {
-        httpOnly: true,
-        sameSite: 'lax',
-        maxAge: 365 * 24 * 3600 * 1000,
-        secure: process.env.NODE_ENV === 'production' && process.env.COOKIE_SECURE === '1',
-      });
+      const fresh = newToken();
+      const info = createUser.run(fresh);
+      row = { id: Number(info.lastInsertRowid), nickname: null, email: null };
+      setSession(res, fresh);
     }
     req.userId = row.id;
     req.userNickname = row.nickname;
+    req.userEmail = row.email || null;
     next();
   });
 
@@ -67,6 +64,7 @@ export function createApp() {
   });
 
   app.use('/api', metaRoutes(db));
+  app.use('/api', authRoutes(db));
   app.use('/api/positions', positionsRoutes(db));
   app.use('/api', cutoffsRoutes(db));
   app.use('/api', timelineRoutes(db));

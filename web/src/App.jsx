@@ -1,4 +1,5 @@
 import { Routes, Route, Link, Navigate } from 'react-router-dom';
+import { AuthProvider } from './lib/auth.jsx';
 import Layout from './components/Layout.jsx';
 import Home from './pages/Home.jsx';
 import Positions from './pages/Positions.jsx';
@@ -15,6 +16,7 @@ import Changelog from './pages/Changelog.jsx';
 import Sources from './pages/Sources.jsx';
 import MyFeedback from './pages/MyFeedback.jsx';
 import Admin from './pages/Admin.jsx';
+import Login from './pages/Login.jsx';
 
 function NotFound() {
   return (
@@ -27,29 +29,32 @@ function NotFound() {
 
 export default function App() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route path="/" element={<Home />} />
-        <Route path="/match" element={<Match />} />
-        <Route path="/policy" element={<Policy />} />
-        <Route path="/chat" element={<Navigate to="/policy" replace />} />
-        <Route path="/timeline" element={<Timeline />} />
-        <Route path="/blog" element={<Blog />} />
-        <Route path="/blog/new" element={<PostNew />} />
-        <Route path="/blog/:id" element={<PostDetail />} />
-        <Route path="/sources" element={<Sources />} />
-        <Route path="/changelog" element={<Changelog />} />
+    <AuthProvider>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/match" element={<Match />} />
+          <Route path="/policy" element={<Policy />} />
+          <Route path="/chat" element={<Navigate to="/policy" replace />} />
+          <Route path="/timeline" element={<Timeline />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/new" element={<PostNew />} />
+          <Route path="/blog/:id" element={<PostDetail />} />
+          <Route path="/sources" element={<Sources />} />
+          <Route path="/changelog" element={<Changelog />} />
 
-        {/* 次级页面：从各功能页进入，不占导航位 */}
-        <Route path="/positions" element={<Positions />} />
-        <Route path="/positions/:id" element={<PositionDetail />} />
-        <Route path="/cutoffs" element={<Cutoffs />} />
-        <Route path="/favorites" element={<Favorites />} />
-        <Route path="/profile" element={<Navigate to="/match" replace />} />
-        <Route path="/feedback" element={<MyFeedback />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+          {/* 次级页面：从各功能页进入，不占导航位 */}
+          <Route path="/positions" element={<Positions />} />
+          <Route path="/positions/:id" element={<PositionDetail />} />
+          <Route path="/cutoffs" element={<Cutoffs />} />
+          <Route path="/favorites" element={<Favorites />} />
+          <Route path="/profile" element={<Navigate to="/match" replace />} />
+          <Route path="/feedback" element={<MyFeedback />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </AuthProvider>
   );
 }

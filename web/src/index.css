@@ -76,8 +76,20 @@ body {
 .gk-blink   { animation: gkBlink 5.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .gk-talk    { animation: gkTalk 1.25s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 
+/* 智能体「经纬」：常态悬浮；挥手动效直接播放参考视频 */
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0) rotate(-0.5deg); }
+  50%      { transform: translateY(-8px) rotate(0.6deg); }
+}
+
+.mascot-layer { @apply absolute inset-0 h-full w-full; }
+.mascot-float { animation: mascotFloat 5.6s ease-in-out infinite; }
+/* 视频为纯白底，darken 混合让白底在浅色页面上"消失"（暗部颜色保持不变）。
+   必须放在最外层：内部或祖先一旦有 transform 就会隔离混合，白框会露出来 */
+.mascot-blend { mix-blend-mode: darken; }
+
 @media (prefers-reduced-motion: reduce) {
-  .fade-up, .pulse-dot, .gk-breathe, .gk-blink, .gk-talk { animation: none; }
+  .fade-up, .pulse-dot, .gk-breathe, .gk-blink, .gk-talk, .mascot-float { animation: none; }
   .gk-talk { transform: none; }
   * { transition-duration: .01ms !important; }
 }

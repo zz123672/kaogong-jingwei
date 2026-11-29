@@ -63,9 +63,28 @@ function migratePostStatus(db) {
   console.log('[db] 已迁移 posts.status 到 draft/pending/published/blocked');
 }
 
+/**
+ * users 表从「纯匿名 token」扩成「可注册账号」：补 email / password_hash 等列。
+ * 老库里这些匿名用户 email 为空，注册时直接升级同一行，数据不丢。
+ */
+function migrateUsersAccount(db) {
+  const cols = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
+  const add = {
+    email: 'ALTER TABLE users ADD COLUMN email TEXT',
+    password_hash: 'ALTER TABLE users ADD COLUMN password_hash TEXT',
+    email_verified: 'ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0',
+    last_login_at: 'ALTER TABLE users ADD COLUMN last_login_at TEXT',
+  };
+  for (const [name, sql] of Object.entries(add)) {
+    if (!cols.includes(name)) db.exec(sql);
+  }
+  db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email ON users(email) WHERE email IS NOT NULL');
+}
+
 export function initSchema(db = getDb()) {
   db.exec(fs.readFileSync(SCHEMA_PATH, 'utf8'));
   migratePostStatus(db);
+  migrateUsersAccount(db);
   // 老库补列（在表已存在时 CREATE TABLE 不会新增列）
   const cols = db.prepare('PRAGMA table_info(posts)').all().map((c) => c.name);
   if (!cols.includes('moderation_note')) db.exec('ALTER TABLE posts ADD COLUMN moderation_note TEXT');

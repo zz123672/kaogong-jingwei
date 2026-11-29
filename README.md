@@ -4,7 +4,7 @@
 
 1. **官方信息结构化**：19426 个国考职位的真实职位表 + 2021–2026 六年合格线 + 浙江省考合格线，每条都能点回官网原文，并标注采集日期。
 2. **AI 解读带出处**：政策问答只依据入库的官方原文，检索不到就拒答；出处由**后端强制拼接**，模型改不掉。
-3. **个人状态可跟踪**：我的条件、AI/规则职位匹配、收藏岗位的 8 态报名状态机、待办清单，全部落库，刷新不丢。
+3. **个人状态可跟踪**：邮箱注册登录后，我的条件、职位匹配、收藏岗位的 8 态报名状态机、待办与提问历史全部绑在账号上，换设备也在。
 4. **反馈闭环**：任意数据条目可反馈「信息有误/过期」，状态 待处理 → 已采纳 → 已修复，站内可见，后台可改。
 
 ### 界面结构（全站统一）
@@ -20,7 +20,8 @@
 | `/timeline` | 时间线 | 国考/浙江省考切换 + 纵向时间轴 + 待办 |
 | `/blog` | 博客交流 | 国考/省考分区 + 非官方提示条 + 先审后发 |
 | `/sources` | 数据来源 | 明细表 + 已收录范围 + 暂未覆盖清单 |
-| `/changelog` | 更新日志 | v1/v2/v3 三轮迭代 |
+| `/login` | 登录 / 注册 | 邮箱 + 密码；未登录也能用，登录后数据跟着账号走 |
+| `/changelog` | 更新日志 | v1–v4 四轮迭代 |
 | `/positions`、`/cutoffs`、`/favorites`、`/feedback`、`/admin` | 次级页 | 从功能页进入，不占导航位 |
 
 每条官方信息旁固定渲染「查看原文」（新标签打开）与「反馈问题」；UGC 区顶部固定「非官方」提示条。
@@ -200,32 +201,28 @@ kaogong-assistant/
 ├── web/src/
 │   ├── pages/                   Home / Match / Policy / Timeline / Blog / PostDetail /
 │   │                            PostNew / Sources / Changelog / Positions / PositionDetail /
-│   │                            Cutoffs / Favorites / MyFeedback / Admin
+│   │                            Cutoffs / Favorites / MyFeedback / Admin / Login
 │   ├── components/              Layout / Icons / ui（Badge、SourceLine、Disclaimer、FeedbackDialog…）
-│   │                            AssistantAvatar（智能体「经纬」，纯 SVG，四种表情）
-│   └── lib/                     api / format
+│   │                            AssistantMascot（智能体「经纬」，视频 + 表情图，四种状态）
+│   ├── assets/mascot/           形象视频（greet.mp4/webm）、静帧与三张表情图
+│   └── lib/                     api / format / auth（AuthProvider、useAuth）
 ├── web/public/fonts/            标题用思源宋体子集（woff2，19KB）
 ├── Dockerfile · railway.json · .env.example
 ```
 
 ### 关于智能体形象「经纬」
 
-首页右下角那个戴学士帽的机器人是纯 SVG 手绘（`web/src/components/AssistantAvatar.jsx`），
-没有任何位图资源，改主色只需换文件顶部的 `NAVY` / `FLUOR` 两个常量。
+首页那个戴学士帽的机器人取自已渲染的设计稿视频（`web/src/assets/mascot/`），
+不是 SVG 也不是远程图片，首次加载会下载约 0.8MB 的视频。
 
-`mood` 支持四种状态，对应设定稿的四格：
-
-| mood | 屏幕内容 | 用途 |
-| --- | --- | --- |
-| `happy`（默认） | 拱形眼 + 微笑 | 首页、欢迎态 |
-| `think` | 单眼 + 省略号 | 等待模型响应 |
-| `loading` | 旋转圆环 | 检索中 |
-| `error` | XX 眼 + 警告三角 | AI 不可用 |
-
-动效（眨眼、嘴开合、流苏摆动、加载环）**全部用定时器改属性实现，没有用 CSS animation 或 SMIL**。
-原因：父元素带 CSS 动画时，软件渲染路径下整个 SVG 不会进入光栅化（截图全白）；
-SMIL 在 headless 下首帧也会被延迟。这个坑踩过两次，改属性是最稳的。
-系统开启「减少动态效果」后所有动效自动关闭。
+- 视频是**纯白底**，靠最外层 `mix-blend-mode: darken` 让白底在浅灰页面上"消失"。
+  这个类必须加在最外层元素上——中间任意一层加了 `transform` / `filter` / `opacity`
+  都会新建层叠上下文、隔离混合，白框会立刻露出来（`Home.jsx` 里对此有注释）。
+- 交互：鼠标移入播放挥手；移出时如果手在高位，跳到 5.04s 的「放下」段自然落回，
+  而不是跳回 0 造成突跳（见 `AssistantMascot.jsx` 的 `T_LOWER_START`）。
+- 鼠标跟随做的是位移 7px + 3°–6° 的 3D 倾斜，用 `requestAnimationFrame` 缓动，不做弹性回弹。
+- `mood` 传 `think` / `loading` / `error` 时换成对应表情整图，可用于问答等待与失败态；
+  但**跟随与挥手仍在**，动画在系统「减少动态效果」下整体关闭。
 
 ### 关于标题字体
 
@@ -266,14 +263,29 @@ python -m fontTools.subset 源字体.woff2 --text="国考职位匹配政策解�
 | POST/GET | `/api/feedbacks` · `/api/feedbacks/mine` | 反馈闭环 |
 | GET/PATCH | `/api/admin/feedbacks` | 反馈后台（`x-admin-token`） |
 | GET | `/api/meta/coverage` · `/api/meta/sources` · `/api/meta/changelog` | 已收录范围 / 数据来源 / 更新日志 |
+| GET | `/api/auth/me` | 当前身份；未注册时 `registered:false` |
+| POST | `/api/auth/register` | 邮箱注册（把当前匿名用户升级为账号，原数据保留） |
+| POST | `/api/auth/login` | 登录，成功换发新 token，旧 token 立即失效 |
+| POST | `/api/auth/logout` | 退出，清除会话 cookie |
 
 ---
+
+### 账号与密码
+
+- 密码用 `node:crypto` 的 **scrypt**（N=16384, r=8, p=1）加盐哈希，存成 `scrypt$N$r$p$salt$hash`；
+  参数随哈希一起存，以后调高强度，老密码仍能验证。服务端不保存明文，接口也不返回哈希。
+- 注册是**升级当前匿名用户**而不是新建一行，`users.id` 不变 —— 所以注册前产生的收藏、
+  8 态报名状态、待办、提问历史会自动归到这个账号下，不需要迁移脚本。
+- 登录成功换发新 token 并写回 cookie，旧 token 立刻失效。
+- 邮箱不区分大小写（统一小写存储）；「邮箱不存在」与「密码错误」返回同一句提示，
+  避免被用来探测哪些邮箱注册过；同一 IP + 邮箱连续失败 5 次锁 10 分钟。
+- 未登录仍可完整使用全站（匿名身份），只是数据绑在本机 cookie 上。
 
 ## 八、已知限制
 
 1. **省考进面分暂未收录**：需从各招录单位面试名单逐职位提取，站内明确显示「暂未覆盖」，不做假数据填充；
 2. **专业匹配不做学科目录推断**：规则只判字面命中，未命中进「待确认」，避免误杀；准确判断仍需对照教育部专业目录或致电招录机关；
 3. **职位表是镜像文件**：官方原件在专题网站「相关下载」里，本产品导入的是公开镜像，标为 `mirror` 而非 `verified`，并在 UI 上写明；
-4. **匿名身份**：用 cookie 里的随机 token 区分用户，换浏览器/清 cookie 会丢失个人数据；没有账号体系。
+4. **账号体系不含邮箱验证与找回**：注册只校验格式，不发验证邮件（`email_verified` 字段留作扩展）；忘记密码没有自助重置，只能换账号。不登录也能用，但数据绑在本机 cookie 上，换设备看不到。
 5. **没有配 DeepSeek Key 时**：政策解读为原文照录，不生成解读；职位匹配只用规则引擎，AI 复核跳过。页面会明确标注当前引擎。
 6. **帖子审核没有通知系统**：作者需在「博客交流 → 只看我发的」里查看审核状态与退回原因。

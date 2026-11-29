@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useFetch } from '../lib/api.js';
 import { IconMatch, IconPolicy, IconTimeline, IconBlog, IconArrow } from '../components/Icons.jsx';
-import AssistantAvatar from '../components/AssistantAvatar.jsx';
+import AssistantMascot from '../components/AssistantMascot.jsx';
 
 const ENTRIES = [
   {
@@ -37,7 +37,7 @@ export default function Home() {
   return (
     <div>
       {/* 主视觉：只讲产品是什么，不放任何操作表单。右侧留给智能体形象 */}
-      <section className="relative mx-auto max-w-[980px] px-4 pb-10 pt-12 sm:pb-[250px] sm:pt-16">
+      <section className="relative mx-auto max-w-[980px] px-4 pb-10 pt-12 sm:pb-[300px] sm:pt-16">
         <div className="text-center">
           <h1 className="fade-up font-serif-cn text-[25px] font-semibold leading-[1.42] tracking-[0.01em] text-navy sm:text-[42px] sm:leading-[1.28]">
             <span className="whitespace-nowrap">国考职位匹配</span>
@@ -46,12 +46,6 @@ export default function Home() {
             <span className="mx-1.5 align-middle text-[0.62em] text-slate-300 sm:mx-2.5">·</span>
             <span className="whitespace-nowrap">时间线提醒</span>
           </h1>
-          <p
-            className="fade-up mt-4 text-[13.5px] leading-6 text-slate-500 sm:text-[14.5px]"
-            style={{ animationDelay: '80ms' }}
-          >
-            每条官方信息附原文链接，可点回官网核实
-          </p>
         </div>
 
         {/* 智能体「经纬」：标题下方、卡片上方的右侧。
@@ -74,8 +68,10 @@ export default function Home() {
               aria-hidden="true"
             />
           </div>
-          <span className="block transition-transform duration-300 group-hover:-translate-y-1">
-            <AssistantAvatar size={164} />
+          {/* 注意：外层不要再加 transform（如 group-hover:-translate-y-1），
+              它会隔离 mix-blend-mode，导致视频的白底露出 */}
+          <span className="block">
+            <AssistantMascot height={230} />
           </span>
         </Link>
       </section>
