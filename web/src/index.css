@@ -33,3 +33,24 @@ body {
 .skeleton { @apply animate-pulse rounded bg-slate-200/70; }
 
 .table-scroll { -webkit-overflow-scrolling: touch; }
+
+/* 首屏入场：只有位移与透明度，不做缩放/模糊，避免廉价感 */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+.fade-up {
+  animation: fadeUp .52s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+/* 「进行中」状态点：慢呼吸，不用 ping 的大扩散 */
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .3; }
+}
+.pulse-dot { animation: pulseDot 1.9s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-up, .pulse-dot { animation: none; }
+  * { transition-duration: .01ms !important; }
+}

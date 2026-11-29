@@ -87,6 +87,26 @@ export default function metaRoutes(db) {
     const feedbacks = db.prepare("SELECT status, COUNT(*) n FROM feedbacks GROUP BY status").all();
     // 注意：不要用 SQL 字符串比较 ISO 时间（'2026-11-29T09:00' 与 '2026-11-29 09:40' 的
     // 第 11 个字符 T(84) > 空格(32)，比较结果永远是错的）。这里统一在 JS 里按时间戳算。
+    // 首页数据面板用的真实分布（只做聚合，不派生任何结论性数据）
+    const edu = db.prepare(`
+      SELECT education k, COUNT(*) c FROM positions WHERE cycle_code = 'gk2027' AND education IS NOT NULL
+      GROUP BY education ORDER BY c DESC
+    `).all();
+    const pol = db.prepare(`
+      SELECT political k, COUNT(*) c FROM positions WHERE cycle_code = 'gk2027' GROUP BY political
+    `).all();
+    const gr = db.prepare(`
+      SELECT grassroots k, COUNT(*) c FROM positions WHERE cycle_code = 'gk2027' GROUP BY grassroots
+    `).all();
+    // 「本科能否报考」按原文表述归类：含「大专」的岗位本科学历同样符合，故并入可报
+    const BACHELOR_OK = ['本科及以上', '仅限本科', '本科或硕士研究生', '大专及以上', '大专或本科'];
+    const eduRow = (names) => edu.filter((e) => names.includes(e.k)).reduce((a, e) => a + e.c, 0);
+    const total = edu.reduce((a, e) => a + e.c, 0);
+    const bachelorOk = eduRow(BACHELOR_OK);
+    const masterOnly = eduRow(['硕士研究生及以上', '仅限硕士研究生', '仅限博士研究生']);
+    const polFree = pol.filter((p) => p.k === '不限').reduce((a, p) => a + p.c, 0);
+    const grFree = gr.filter((g) => g.k === '无限制' || g.k === '不限').reduce((a, g) => a + g.c, 0);
+
     const evs = db.prepare(`
       SELECT * FROM timeline_events WHERE cycle_code = 'gk2027' AND start_at IS NOT NULL ORDER BY sort_order
     `).all();
@@ -101,6 +121,19 @@ export default function metaRoutes(db) {
       feedbacks,
       current_stage: current || null,
       next_stage: next || null,
+      education: edu,
+      political: pol,
+      grassroots: gr,
+      eligibility: {
+        total,
+        bachelor_ok: bachelorOk,
+        bachelor_ok_ratio: total ? bachelorOk / total : 0,
+        master_only: masterOnly,
+        political_free: polFree,
+        political_free_ratio: total ? polFree / total : 0,
+        grassroots_free: grFree,
+        grassroots_free_ratio: total ? grFree / total : 0,
+      },
       ai_enabled: Boolean(process.env.DEEPSEEK_API_KEY),
     });
   });
