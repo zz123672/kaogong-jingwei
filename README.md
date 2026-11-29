@@ -202,8 +202,25 @@ kaogong-assistant/
 │   │                            PostNew / Sources / Changelog / Positions / PositionDetail /
 │   │                            Cutoffs / Favorites / MyFeedback / Admin
 │   ├── components/              Layout / Icons / ui（Badge、SourceLine、Disclaimer、FeedbackDialog…）
+│   │                            AssistantAvatar（首页智能体形象，纯 SVG）
 │   └── lib/                     api / format
+├── web/public/fonts/            标题用思源宋体子集（woff2，19KB）
 ├── Dockerfile · railway.json · .env.example
+```
+
+### 关于标题字体
+
+首页标题用思源宋体（Noto Serif SC 600），但**只打包了站内实际用到的 123 个字**，
+`web/public/fonts/noto-serif-sc-title.woff2` 仅 19KB，不引入 1.5MB 全量中文字库。
+
+改标题文字时，若出现新字会回退到系统衬线（SimSun / Songti SC），不会乱码但字形不一致。
+需要重新生成子集时：
+
+```bash
+pip install fonttools brotli
+# 把 --text 换成新标题里出现的所有字
+python -m fontTools.subset 源字体.woff2 --text="国考职位匹配政策解读时间线提醒" \
+  --flavor=woff2 --output-file=web/public/fonts/noto-serif-sc-title.woff2
 ```
 
 ## 七、主要接口

@@ -34,6 +34,15 @@ body {
 
 .table-scroll { -webkit-overflow-scrolling: touch; }
 
+/* 标题字体：思源宋体子集，仅覆盖站点标题用字（19KB），其余字符回退系统衬线 */
+@font-face {
+  font-family: 'GK Serif';
+  src: url('/fonts/noto-serif-sc-title.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* 首屏入场：只有位移与透明度，不做缩放/模糊，避免廉价感 */
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(10px); }
@@ -50,7 +59,25 @@ body {
 }
 .pulse-dot { animation: pulseDot 1.9s ease-in-out infinite; }
 
+/* 智能体形象的三个动作：呼吸、眨眼、说话。都极轻，避免抢注意力 */
+@keyframes gkBreath {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+@keyframes gkBlink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  95%           { transform: scaleY(.08); }
+}
+@keyframes gkTalk {
+  0%, 100% { transform: scaleY(.22); }
+  45%, 70% { transform: scaleY(1); }
+}
+.gk-breathe { animation: gkBreath 4.4s ease-in-out infinite; }
+.gk-blink   { animation: gkBlink 5.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.gk-talk    { animation: gkTalk 1.25s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
 @media (prefers-reduced-motion: reduce) {
-  .fade-up, .pulse-dot { animation: none; }
+  .fade-up, .pulse-dot, .gk-breathe, .gk-blink, .gk-talk { animation: none; }
+  .gk-talk { transform: none; }
   * { transition-duration: .01ms !important; }
 }

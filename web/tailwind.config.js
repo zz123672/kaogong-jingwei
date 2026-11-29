@@ -20,6 +20,8 @@ export default {
         warn: '#b45309',
       },
       fontFamily: {
+        // 标题专用：思源宋体子集（19KB，只含标题字），缺失字自动回退系统衬线
+        'serif-cn': ['"GK Serif"', '"Songti SC"', 'STSong', 'STZhongsong', 'SimSun', 'serif'],
         sans: [
           '-apple-system', 'BlinkMacSystemFont', '"PingFang SC"', '"Microsoft YaHei"',
           '"Noto Sans SC"', 'system-ui', 'sans-serif',

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useFetch } from '../lib/api.js';
 import { IconMatch, IconPolicy, IconTimeline, IconBlog, IconArrow } from '../components/Icons.jsx';
+import AssistantAvatar from '../components/AssistantAvatar.jsx';
 
 const ENTRIES = [
   {
@@ -35,21 +36,29 @@ export default function Home() {
 
   return (
     <div>
-      {/* 主视觉：只讲产品是什么，不放任何操作表单 */}
-      <section className="mx-auto max-w-[900px] px-4 pb-10 pt-10 text-center sm:pb-14 sm:pt-16">
-        <h1 className="fade-up text-[23px] font-semibold leading-[1.45] tracking-tight text-navy sm:text-[31px] sm:leading-[1.35]">
-          <span className="whitespace-nowrap">国考职位匹配</span>
-          <span className="text-slate-300"> · </span>
-          <span className="whitespace-nowrap">政策解读</span>
-          <span className="text-slate-300"> · </span>
-          <span className="whitespace-nowrap">时间线提醒</span>
-        </h1>
-        <p
-          className="fade-up mt-3 text-[13.5px] leading-6 text-slate-500 sm:text-[14px]"
-          style={{ animationDelay: '60ms' }}
-        >
-          每条官方信息附原文链接，可点回官网核实
-        </p>
+      {/* 主视觉：只讲产品是什么，不放任何操作表单。右侧留给智能体形象 */}
+      <section className="relative mx-auto max-w-[980px] px-4 pb-10 pt-12 sm:pb-[140px] sm:pt-16">
+        <div className="text-center">
+          <h1 className="fade-up font-serif-cn text-[25px] font-semibold leading-[1.42] tracking-[0.01em] text-navy sm:text-[42px] sm:leading-[1.28]">
+            <span className="whitespace-nowrap">国考职位匹配</span>
+            <span className="mx-1.5 align-middle text-[0.62em] text-slate-300 sm:mx-2.5">·</span>
+            <span className="whitespace-nowrap">政策解读</span>
+            <span className="mx-1.5 align-middle text-[0.62em] text-slate-300 sm:mx-2.5">·</span>
+            <span className="whitespace-nowrap">时间线提醒</span>
+          </h1>
+          <p
+            className="fade-up mt-4 text-[13.5px] leading-6 text-slate-500 sm:text-[14.5px]"
+            style={{ animationDelay: '80ms' }}
+          >
+            每条官方信息附原文链接，可点回官网核实
+          </p>
+        </div>
+
+        {/* 智能体「经纬」：标题下方、卡片上方的右侧 */}
+        <div className="absolute bottom-5 right-5 hidden text-center sm:block">
+          <AssistantAvatar />
+          <div className="mt-1 text-[10.5px] tracking-[0.08em] text-slate-400">AI 助手 · 经纬</div>
+        </div>
       </section>
 
       {/* 四个功能入口：等高、单行说明、只有一个视觉重心 */}
@@ -61,15 +70,15 @@ export default function Home() {
               key={e.to}
               to={e.to}
               className="fade-up group flex h-full flex-col rounded-lg border border-line bg-white p-5 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-navy/40 sm:p-6"
-              style={{ animationDelay: `${120 + i * 60}ms` }}
+              style={{ animationDelay: `${260 + i * 60}ms` }}
             >
               <span className="text-navy transition-transform duration-200 group-hover:-translate-y-0.5">
-                <Icon />
+                <Icon size={26} />
               </span>
-              <h2 className="mt-4 text-[15.5px] font-semibold text-ink group-hover:text-navy">{e.title}</h2>
-              <p className="mt-1.5 text-[12.5px] leading-[1.7] text-slate-500">{e.desc}</p>
-              <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[12.5px] text-slate-400 transition-colors group-hover:text-navy">
-                进入 <IconArrow size={12} />
+              <h2 className="mt-4 text-[17px] font-semibold text-ink group-hover:text-navy">{e.title}</h2>
+              <p className="mt-2 text-[13.5px] leading-[1.7] text-slate-500">{e.desc}</p>
+              <span className="mt-auto inline-flex items-center gap-1 pt-4 text-[13px] text-slate-400 transition-colors group-hover:text-navy">
+                进入 <IconArrow size={13} />
               </span>
             </Link>
           );
