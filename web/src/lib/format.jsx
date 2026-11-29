@@ -1,14 +1,24 @@
+/**
+ * SQLite 的 datetime('now') 存的是 UTC 且格式为 "2026-11-29 02:01:15"，
+ * 直接交给 new Date() 会被当成本地时间，显示会差 8 小时。这里统一按 UTC 解析。
+ */
+function toDate(value) {
+  if (!value) return null;
+  let s = String(value);
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s)) s = `${s.replace(' ', 'T')}Z`;
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export function fmtDate(iso) {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
+  const d = toDate(iso);
+  if (!d) return iso || '—';
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 export function fmtDateTime(iso) {
-  if (!iso) return '—';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
+  const d = toDate(iso);
+  if (!d) return iso || '—';
   return `${fmtDate(iso)} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useFetch } from '../lib/api.js';
+import { fmtDate } from '../lib/format.jsx';
 import { Badge, Breadcrumb, Button, Card, ErrorBox, PageHeader, Spinner, Tabs, UgcBanner } from '../components/ui.jsx';
 
 const STATUS_TONE = { draft: 'slate', pending: 'warn', published: 'official', blocked: 'danger' };
@@ -67,7 +68,7 @@ export default function Blog() {
                   <p className="mt-1 line-clamp-1 text-[12px] leading-5 text-slate-500">{p.body}</p>
                 </div>
                 <div className="mt-1 text-[12px] text-slate-500 sm:mt-0 sm:pt-0.5">{p.author}</div>
-                <div className="text-[12px] text-slate-400 sm:pt-0.5">{(p.createdAt || '').slice(0, 10)}</div>
+                <div className="text-[12px] text-slate-400 sm:pt-0.5">{fmtDate(p.createdAt)}</div>
                 <div className="text-[12px] text-slate-400 sm:pt-0.5">{p.commentCount} 条</div>
                 <div className="mt-1 sm:mt-0 sm:pt-0.5">
                   <Badge tone={STATUS_TONE[p.status] || 'slate'}>{p.statusLabel}</Badge>

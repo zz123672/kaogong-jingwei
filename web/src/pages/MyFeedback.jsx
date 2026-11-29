@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useFetch } from '../lib/api.js';
+import { fmtDateTime } from '../lib/format.jsx';
 import { Badge, Breadcrumb, Card, ErrorBox, PageHeader, Spinner } from '../components/ui.jsx';
 
 const TONE = { 待处理: 'warn', 已采纳: 'brand', 已修复: 'official' };
@@ -30,7 +31,7 @@ export default function MyFeedback() {
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={TONE[f.status]}>{f.status}</Badge>
               <span className="text-[12.5px] font-medium text-slate-700">{f.kind}</span>
-              <span className="text-[11.5px] text-slate-400">#{f.id} · {f.created_at?.slice(0, 16)}</span>
+              <span className="text-[11.5px] text-slate-400">#{f.id} · {fmtDateTime(f.created_at)}</span>
             </div>
             <div className="mt-1 text-[12px] text-slate-500">对象：{f.target_label || f.target_type}</div>
             <div className="mt-1 text-[13px] leading-6 text-slate-700">{f.content}</div>

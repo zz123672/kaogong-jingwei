@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
+import { fmtDateTime } from '../lib/format.jsx';
 import { Badge, Breadcrumb, Button, Card, ErrorBox, PageHeader, Spinner, Tabs, useToast } from '../components/ui.jsx';
 
 const F_TONE = { 待处理: 'warn', 已采纳: 'navy', 已修复: 'official' };
@@ -115,7 +116,7 @@ export default function Admin() {
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone="warn">{p.statusLabel}</Badge>
                 <span className="text-[13.5px] font-medium text-ink">{p.title}</span>
-                <span className="text-[11.5px] text-slate-400">#{p.id} · {p.author} · {(p.createdAt || '').slice(0, 16)}</span>
+                <span className="text-[11.5px] text-slate-400">#{p.id} · {p.author} · {fmtDateTime(p.createdAt)}</span>
               </div>
               <p className="mt-1.5 line-clamp-3 text-[12.5px] leading-6 text-slate-600">{p.body}</p>
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -141,7 +142,7 @@ export default function Admin() {
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone={F_TONE[f.status]}>{f.status}</Badge>
                 <span className="text-[12.5px] font-medium">{f.kind}</span>
-                <span className="text-[11.5px] text-slate-400">#{f.id} · {f.created_at}</span>
+                <span className="text-[11.5px] text-slate-400">#{f.id} · {fmtDateTime(f.created_at)}</span>
                 <span className="ml-auto text-[11.5px] text-slate-400">{f.nickname || `用户#${f.user_id}`}</span>
               </div>
               <div className="mt-1 text-[12px] text-slate-500">

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, useFetch } from '../lib/api.js';
+import { fmtDateTime } from '../lib/format.jsx';
 import {
   Badge, Breadcrumb, Button, Card, ErrorBox, FeedbackButton, Spinner, UgcBanner, useToast,
 } from '../components/ui.jsx';
@@ -70,7 +71,7 @@ export default function PostDetail() {
         <div className="mt-1.5 flex flex-wrap gap-x-3 text-[11.5px] text-slate-400">
           <span>{p.author}</span>
           {p.topicName && <span>#{p.topicName}</span>}
-          <span>{(p.createdAt || '').slice(0, 16).replace('T', ' ')}</span>
+          <span>{fmtDateTime(p.createdAt)}</span>
         </div>
 
         {ownerNote && (
@@ -145,7 +146,7 @@ export default function PostDetail() {
             <ul className="mt-2 space-y-2">
               {data.comments.map((c) => (
                 <li key={c.id} className="rounded-md bg-mist px-3 py-2">
-                  <div className="text-[11.5px] text-slate-400">{c.author} · {(c.createdAt || '').slice(0, 16).replace('T', ' ')}</div>
+                  <div className="text-[11.5px] text-slate-400">{c.author} · {fmtDateTime(c.createdAt)}</div>
                   <div className="mt-0.5 text-[13px] leading-6 text-slate-700">{c.body}</div>
                 </li>
               ))}

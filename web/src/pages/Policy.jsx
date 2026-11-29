@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
 import { Badge, Breadcrumb, Button, Card, Disclaimer, FeedbackButton, PageHeader } from '../components/ui.jsx';
 import { IconInfo } from '../components/Icons.jsx';
-import { renderRich } from '../lib/format.jsx';
+import { fmtDateTime, renderRich } from '../lib/format.jsx';
 
 const HOT = [
   '应届生身份怎么认定',
@@ -283,7 +283,7 @@ export default function Policy() {
               >
                 <span className="line-clamp-2 text-[12.5px] leading-5 text-slate-700">{h.question}</span>
                 <span className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
-                  <span>{(h.createdAt || '').slice(5, 16).replace('T', ' ')}</span>
+                  <span>{fmtDateTime(h.createdAt)}</span>
                   <span>{h.helpful === 1 ? '有用' : h.helpful === 0 ? '没用' : ''}</span>
                 </span>
               </button>
