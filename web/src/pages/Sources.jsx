@@ -41,6 +41,12 @@ export default function Sources() {
         desc="这里列出本产品全部数据的出处、覆盖年份和采集日期。我们只承诺「已收录的范围」，没收录的明确写「暂未覆盖」，不承诺全国全量。"
       />
 
+      <div className="mb-4 rounded-md border border-line bg-mist px-3 py-2.5 text-[11.5px] leading-6 text-slate-500">
+        <span className="font-medium text-slate-600">关于浏览器的「不安全」提示：</span>
+        国家公务员局专题网站和浙江省考录用网目前只提供 http 访问，没有部署证书，点进去时浏览器会在地址栏标「不安全」或提示「连接不是私密连接」。
+        这是对方站点的配置问题，链接已按各站实际支持的协议生成，可以正常打开。
+      </div>
+
       <ErrorBox error={src.error} onRetry={src.refetch} />
       {src.loading && <Spinner />}
 
@@ -61,6 +67,9 @@ export default function Sources() {
               <a href={s.base_url} target="_blank" rel="noreferrer noopener" className="text-navy hover:underline">
                 {s.base_url}
               </a>
+              {s.base_url.startsWith('http://') && (
+                <span className="ml-1 text-slate-400">（该站未启用 HTTPS）</span>
+              )}
             </p>
             <p className="mt-1.5 text-[12px] leading-6 text-slate-500">收录：{s.coverage_note}</p>
           </Card>
