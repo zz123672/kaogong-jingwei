@@ -216,6 +216,15 @@ export default function Match() {
               </div>
             )}
 
+            {result?.aiNote && (
+              <div className="mt-2.5 flex items-start gap-2 rounded-md border border-line bg-mist px-3 py-2 text-[11.5px] leading-6 text-slate-600">
+                <span className="mt-0.5 shrink-0 rounded border border-line bg-white px-1.5 text-[10px] font-medium tracking-wide text-navy">
+                  AI
+                </span>
+                <span>{result.aiNote}</span>
+              </div>
+            )}
+
             {tab === 'pending' && (
               <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[12px] leading-6 text-amber-900">
                 「待确认」不是「不能报」。专业原文里出现了与你专业相关的字眼，但没有直接包含全称，
