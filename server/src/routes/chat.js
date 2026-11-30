@@ -84,6 +84,26 @@ export default function chatRoutes(db) {
     res.json({ ok: true, helpful: Boolean(helpful) });
   });
 
+  /** 删除单条提问记录（含回答与出处） */
+  r.delete('/chat/history/:id', (req, res) => {
+    const info = db.prepare('DELETE FROM qa_history WHERE id = ? AND user_id = ?')
+      .run(Number(req.params.id), req.userId);
+    if (!info.changes) return res.status(404).json({ error: '记录不存在' });
+    res.json({ ok: true });
+  });
+
+  /**
+   * 清空提问历史。
+   * 必须带 confirm=1：误触删除是不可逆的，接口这一层再挡一次。
+   */
+  r.delete('/chat/history', (req, res) => {
+    if (req.query?.confirm !== '1') {
+      return res.status(400).json({ error: '需要显式确认（confirm=1）才能清空' });
+    }
+    const info = db.prepare('DELETE FROM qa_history WHERE user_id = ?').run(req.userId);
+    res.json({ ok: true, deleted: info.changes });
+  });
+
   // 热门问题（首页用；answers 由检索实时生成，不预置结论）
   r.get('/chat/examples', (req, res) => {
     res.json({

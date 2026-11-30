@@ -178,6 +178,24 @@ export default function blogRoutes(db) {
     res.json({ ok: true, status: to, statusLabel: POST_STATUS_LABEL[to], moderationNote: note });
   });
 
+  /**
+   * 删除帖子：只有作者本人或管理员可删。
+   * 评论由外键 ON DELETE CASCADE 一并清掉，不留孤儿数据。
+   * 已发布的内容也允许作者删除——「能删」是完成度要求的一部分，不做软删以免留下用户以为还在的假象。
+   */
+  r.delete('/posts/:id', (req, res) => {
+    const post = db.prepare('SELECT id, user_id, title FROM posts WHERE id = ?').get(Number(req.params.id));
+    if (!post) return res.status(404).json({ error: '帖子不存在' });
+
+    const admin = isAdminReq(req);
+    if (!admin && post.user_id !== req.userId) {
+      return res.status(403).json({ error: '只能删除自己的帖子' });
+    }
+
+    db.prepare('DELETE FROM posts WHERE id = ?').run(post.id);
+    res.json({ ok: true, deletedId: post.id });
+  });
+
   r.post('/posts/:id/comments', (req, res) => {
     const body = String(req.body?.body || '').trim();
     if (body.length < 2) return res.status(400).json({ error: '评论太短了' });

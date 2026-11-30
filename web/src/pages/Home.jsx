@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useFetch } from '../lib/api.js';
 import { IconMatch, IconPolicy, IconTimeline, IconBlog, IconArrow } from '../components/Icons.jsx';
 import AssistantMascot from '../components/AssistantMascot.jsx';
+import FirstRunGuide from '../components/FirstRunGuide.jsx';
 
 const ENTRIES = [
   {
@@ -98,6 +99,11 @@ export default function Home() {
             </Link>
           );
         })}
+      </section>
+
+      {/* 首次访问引导：只出现一次，关掉后不再打扰 */}
+      <section className="mx-auto mt-4 max-w-[980px] px-4">
+        <FirstRunGuide />
       </section>
 
       {/* 已收录范围：说清边界，不承诺全国全量 */}

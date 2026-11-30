@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, useFetch } from '../lib/api.js';
 import { fmtDateTime } from '../lib/format.jsx';
 import {
@@ -10,6 +10,7 @@ const TONE = { draft: 'slate', pending: 'warn', published: 'official', blocked: 
 
 export default function PostDetail() {
   const { id } = useParams();
+  const nav = useNavigate();
   const { data, loading, error, refetch } = useFetch(`/posts/${id}`);
   const [comment, setComment] = useState('');
   const [summary, setSummary] = useState(null);
@@ -47,6 +48,20 @@ export default function PostDetail() {
       refetch();
     } catch (e) {
       toast(e.message);
+    }
+  };
+
+  /** 删除帖子：二次确认后物理删除，评论一并清掉，回列表页 */
+  const removePost = async () => {
+    if (!window.confirm('删除后无法恢复，帖子下的评论也会一起删除。确定删除？')) return;
+    setBusy(true);
+    try {
+      await api.del(`/posts/${id}`);
+      toast('帖子已删除');
+      nav('/blog', { replace: true });
+    } catch (e) {
+      toast(e.message);
+      setBusy(false);
     }
   };
 
@@ -121,6 +136,16 @@ export default function PostDetail() {
             {busy ? '生成中…' : '帮我把这帖摘要成要点'}
           </Button>
           <FeedbackButton targetType="other" targetId={p.id} targetLabel={`帖子《${p.title}》`} label="举报这条帖子" />
+          {p.isMine && (
+            <button
+              type="button"
+              onClick={removePost}
+              disabled={busy}
+              className="ml-auto rounded px-1.5 py-0.5 text-[12px] text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+            >
+              删除这篇帖子
+            </button>
+          )}
           <span className="text-[11.5px] text-slate-400">摘要只压缩作者自己的表述，不生成考公事实</span>
         </div>
 

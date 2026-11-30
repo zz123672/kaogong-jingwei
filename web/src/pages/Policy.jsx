@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api.js';
-import { Badge, Breadcrumb, Button, Card, Disclaimer, FeedbackButton, PageHeader } from '../components/ui.jsx';
+import { useAuth } from '../lib/auth.jsx';
+import { Badge, Breadcrumb, Button, Card, Disclaimer, FeedbackButton, PageHeader, useToast } from '../components/ui.jsx';
 import { IconInfo } from '../components/Icons.jsx';
 import { fmtDateTime, renderRich } from '../lib/format.jsx';
 
@@ -16,10 +17,12 @@ const HOT = [
 
 export default function Policy() {
   const [sp] = useSearchParams();
+  const { isAuthed } = useAuth();
   const [input, setInput] = useState('');
   const [msgs, setMsgs] = useState([]);
   const [busy, setBusy] = useState(false);
   const [history, setHistory] = useState([]);
+  const [toast, setToast] = useToast();
   const bottom = useRef(null);
   const inputRef = useRef(null);
   const started = useRef(false);
@@ -32,6 +35,31 @@ export default function Policy() {
       /* 历史读取失败不影响提问 */
     }
   }, []);
+
+  /** 删除单条提问记录 */
+  const removeHistory = async (hid) => {
+    if (!window.confirm('删除这条提问记录？回答与出处会一起删除，不可恢复。')) return;
+    try {
+      await api.del(`/chat/history/${hid}`);
+      setHistory((list) => list.filter((x) => x.id !== hid));
+      setToast('已删除这条记录');
+    } catch (e) {
+      setToast(e.message);
+    }
+  };
+
+  /** 清空全部提问记录 */
+  const clearHistory = async () => {
+    if (!history.length) return;
+    if (!window.confirm(`清空全部 ${history.length} 条提问记录？此操作不可恢复。`)) return;
+    try {
+      await api.del('/chat/history?confirm=1');
+      setHistory([]);
+      setToast('提问历史已清空');
+    } catch (e) {
+      setToast(e.message);
+    }
+  };
 
   useEffect(() => { loadHistory(); }, [loadHistory]);
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [msgs]);
@@ -134,6 +162,7 @@ export default function Policy() {
 
   return (
     <div>
+      {toast}
       <Breadcrumb items={[{ label: '政策解读' }]} />
       <PageHeader
         title="政策解读"
@@ -267,7 +296,18 @@ export default function Policy() {
         <aside className="lg:sticky lg:top-20 lg:self-start">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="text-[13px] font-semibold text-ink">我的提问历史</h2>
-            <span className="text-[11px] text-slate-400">{history.length} 条</span>
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] text-slate-400">{history.length} 条</span>
+              {history.length > 0 && (
+                <button
+                  type="button"
+                  onClick={clearHistory}
+                  className="rounded px-1 text-[11px] text-slate-400 transition-colors hover:text-rose-600"
+                >
+                  清空
+                </button>
+              )}
+            </div>
           </div>
           <Card className="divide-y divide-line">
             {history.length === 0 && (
@@ -276,21 +316,33 @@ export default function Policy() {
               </div>
             )}
             {history.slice(0, 12).map((h) => (
-              <button
-                key={h.id}
-                onClick={() => openHistory(h)}
-                className="block w-full px-3 py-2.5 text-left hover:bg-mist"
-              >
-                <span className="line-clamp-2 text-[12.5px] leading-5 text-slate-700">{h.question}</span>
-                <span className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
-                  <span>{fmtDateTime(h.createdAt)}</span>
-                  <span>{h.helpful === 1 ? '有用' : h.helpful === 0 ? '没用' : ''}</span>
-                </span>
-              </button>
+              <div key={h.id} className="group flex items-start gap-1 pr-1.5 hover:bg-mist">
+                <button
+                  onClick={() => openHistory(h)}
+                  className="block min-w-0 flex-1 px-3 py-2.5 text-left"
+                >
+                  <span className="line-clamp-2 text-[12.5px] leading-5 text-slate-700">{h.question}</span>
+                  <span className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
+                    <span>{fmtDateTime(h.createdAt)}</span>
+                    <span>{h.helpful === 1 ? '有用' : h.helpful === 0 ? '没用' : ''}</span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeHistory(h.id)}
+                  aria-label="删除这条记录"
+                  title="删除这条记录"
+                  className="mt-2.5 shrink-0 rounded px-1 py-0.5 text-[11px] text-slate-300 transition-colors hover:bg-rose-50 hover:text-rose-600 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+                >
+                  删除
+                </button>
+              </div>
             ))}
           </Card>
           <p className="mt-2 text-[11px] leading-5 text-slate-400">
-            历史仅保存在当前浏览器的匿名身份下，换设备不同步。
+            {isAuthed
+              ? '提问历史已保存到你的账号，换设备登录后仍可查看。'
+              : '历史保存在当前浏览器；登录后可跟着账号走，换设备也能看到。'}
           </p>
         </aside>
       </div>

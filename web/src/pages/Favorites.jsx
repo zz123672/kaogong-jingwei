@@ -34,6 +34,20 @@ export default function Favorites() {
   const [toast, setToast] = useToast();
   const [busy, setBusy] = useState(null);
 
+  /** 空收藏时一键加 3 个真实岗位，避免新用户面对白页 */
+  const addSamples = async () => {
+    setBusy('samples');
+    try {
+      const d = await api.post('/favorites/samples');
+      setToast(d.message || `已添加 ${d.added} 个示例岗位`);
+      refetch();
+    } catch (e) {
+      setToast(e.message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const move = async (item, to) => {
     setBusy(item.id);
     try {
@@ -70,9 +84,25 @@ export default function Favorites() {
       {loading && <Spinner />}
 
       {data && data.items.length === 0 && (
-        <Card className="py-10 text-center text-[13px] text-slate-500">
-          还没有收藏。去<Link to="/positions" className="mx-1 text-brand-600 hover:underline">职位检索</Link>或
-          <Link to="/match" className="mx-1 text-brand-600 hover:underline">职位匹配</Link>里挑。
+        <Card className="py-10 text-center">
+          <p className="text-[13px] text-slate-500">
+            还没有收藏。去
+            <Link to="/positions" className="mx-1 text-brand-600 hover:underline">职位检索</Link>或
+            <Link to="/match" className="mx-1 text-brand-600 hover:underline">职位匹配</Link>里挑。
+          </p>
+          <div className="mt-4">
+            <Button
+              variant="outline"
+              size="md"
+              onClick={addSamples}
+              disabled={busy === 'samples'}
+            >
+              {busy === 'samples' ? '添加中…' : '先加 3 个示例岗位看看'}
+            </Button>
+          </div>
+          <p className="mt-2.5 text-[11.5px] text-slate-400">
+            示例取自 2027 国考官方职位表，不是编的数据，可以像普通收藏一样删除
+          </p>
         </Card>
       )}
 
@@ -91,6 +121,11 @@ export default function Favorites() {
                   <div className="mt-0.5 text-[12px] text-slate-500">
                     {item.position.bureau} · {item.position.workLocation} · 招 {item.position.headcount} 人
                   </div>
+                  {item.note && (
+                    <div className="mt-1 inline-flex rounded bg-amber-50 px-1.5 py-0.5 text-[11px] text-amber-700 ring-1 ring-inset ring-amber-200">
+                      {item.note}
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center gap-1.5">
                   <Badge tone={item.status === '已缴费' ? 'official' : item.status === '待报名' ? 'warn' : 'brand'}>{item.status}</Badge>
