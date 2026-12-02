@@ -57,8 +57,22 @@ npm run dev
 npm run prebuilt      # 把开发库导出成单文件预置库（数据更新后重跑）
 npm run build         # 构建前端
 npm run dev:desktop   # 以 Electron 启动，直接看桌面效果
-npm run dist          # 出安装包 → release/公考经纬-Setup-1.0.0.exe
+npm run dist          # 出安装包 → release-app/公考经纬-Setup-1.0.0.exe
 ```
+
+> 打包要联网下载 Electron 运行时（约 135MB）。国内建议加镜像，否则可能卡住：
+> `ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/`。
+> 打包完可以先跑 `npm run dist:dir` 出免安装目录版，`release-app/win-unpacked/公考经纬.exe` 双击即用。
+
+**桌面版的 AI Key 不放在安装包里。** 打包后应用不读工作目录的 `.env`（否则「AI 能不能用」
+会随从哪个目录启动而变），只认配置文件：
+
+```json
+// %APPDATA%\kaogong-assistant\config.json
+{ "deepseekApiKey": "sk-..." }
+```
+
+没有这个文件也能用，全站按「未配置 Key」降级（原文照录 / 只用规则引擎），页面上有明确标注。
 
 桌面版把 Express 嵌在 Electron 主进程里，窗口访问 `http://127.0.0.1:8787`
 （端口被占用时自动换 8788、8789…，最多试 20 个）。服务只监听 127.0.0.1，同网段访问不到。

@@ -4,6 +4,10 @@
   "private": true,
   "type": "module",
   "description": "考公信息助手 —— 国考为主、已收录省份省考扩展的官方信息检索与个人状态跟踪工具",
+  "author": {
+    "name": "zz123672",
+    "email": "zsr007724@qq.com"
+  },
   "main": "electron/main.cjs",
   "engines": {
     "node": ">=20"
@@ -42,7 +46,7 @@
     "productName": "公考经纬",
     "copyright": "个人标志性成果 · 数智编程技术基础及应用",
     "directories": {
-      "output": "release",
+      "output": "release-app",
       "buildResources": "build"
     },
     "files": [
@@ -81,6 +85,7 @@
       "createStartMenuShortcut": true,
       "shortcutName": "公考经纬",
       "deleteAppDataOnUninstall": false
-    }
+    },
+    "npmRebuild": false
   }
 }

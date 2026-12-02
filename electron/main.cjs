@@ -88,6 +88,15 @@ async function bootServer() {
   // 必须在 import 之前设置：db/index.js 在加载时就把路径固化了
   process.env.DB_PATH = dbPath;
 
+  /**
+   * app.js 顶部有 `import 'dotenv/config'`，它读的是 process.cwd()/.env。
+   * 打包后 cwd 可能是安装目录、也可能是任意位置，会让「AI 能不能用」随启动目录变化。
+   * 所以打包后把 dotenv 指到一个固定（通常不存在）的位置，AI 状态只由 config.json 决定。
+   */
+  if (app.isPackaged) {
+    process.env.DOTENV_CONFIG_PATH = path.join(app.getPath('userData'), '.env');
+  }
+
   const cfg = loadUserConfig();
   if (cfg.deepseekApiKey && !process.env.DEEPSEEK_API_KEY) {
     process.env.DEEPSEEK_API_KEY = cfg.deepseekApiKey;
