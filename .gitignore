@@ -7,5 +7,6 @@ server/data/app.db-shm
 server/data/prebuilt.db
 release*/
 dist-electron/
+tools/icon-out/
 *.log
 .DS_Store

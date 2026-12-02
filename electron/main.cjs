@@ -19,6 +19,9 @@ const isDev = !app.isPackaged;
 let server = null;
 let mainWindow = null;
 
+/** 窗口/任务栏图标。打包后 electron/assets 在 asar 里，Electron 能直接读 asar 内的 png。 */
+const APP_ICON = path.join(__dirname, 'assets', 'icon.png');
+
 /** 端口探测：从 8787 开始往上找。
  *  注意不能用「尝试 listen」来判断——Windows 允许 0.0.0.0:8787 和 127.0.0.1:8787
  *  同时存在，listen 会误判为空闲。改成实际连一下，能连上就说明有人在用。 */
@@ -124,6 +127,7 @@ function createWindow(port) {
     minWidth: 960,
     minHeight: 640,
     title: '公考经纬',
+    icon: APP_ICON,
     backgroundColor: '#f7f8fa',
     show: false,
     autoHideMenuBar: true,
@@ -192,6 +196,12 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(async () => {
     Menu.setApplicationMenu(null);
+    /**
+     * Windows 任务栏按 AppUserModelID 分组并取图标。
+     * 不设的话，任务栏会把窗口归到 electron.exe 名下，图标显示成默认原子球，
+     * 和 exe 上的自定义图标对不上。
+     */
+    if (process.platform === 'win32') app.setAppUserModelId('com.zz123672.kaogong-jingwei');
     try {
       const port = await bootServer();
       createWindow(port);

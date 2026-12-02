@@ -60,9 +60,25 @@ npm run dev:desktop   # 以 Electron 启动，直接看桌面效果
 npm run dist          # 出安装包 → release-app/公考经纬-Setup-1.0.0.exe
 ```
 
-> 打包要联网下载 Electron 运行时（约 135MB）。国内建议加镜像，否则可能卡住：
-> `ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/`。
+> 打包要联网下载 Electron 运行时（约 135MB）和 rcedit / NSIS 工具包。国内两个镜像都要设，
+> 只设第一个仍会卡在工具包下载上（表现为 `Timeout awaiting 'request' for 600000ms`）：
+>
+> ```bash
+> export ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/
+> export ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/
+> ```
+>
 > 打包完可以先跑 `npm run dist:dir` 出免安装目录版，`release-app/win-unpacked/公考经纬.exe` 双击即用。
+
+**应用图标**由 `tools/make-icon.cjs` 生成，源文件是脚本里内联的三版 SVG，产物 `build/icon.ico`
+（含 16→256 共 7 个尺寸，内嵌 PNG 格式）会被打进 exe、安装包、任务栏和开始菜单。
+
+```bash
+env -u ELECTRON_RUN_AS_NODE npx electron tools/make-icon.cjs   # 重新生成三版图标与对比图
+```
+
+换方案只需把 `tools/icon-out/<变体>/icon.ico` 覆盖到 `build/icon.ico`，
+同时把 `1024.png` 覆盖到 `electron/assets/icon.png`（窗口/任务栏用的是这一份）。
 
 **桌面版的 AI Key 不放在安装包里。** 打包后应用不读工作目录的 `.env`（否则「AI 能不能用」
 会随从哪个目录启动而变），只认配置文件：

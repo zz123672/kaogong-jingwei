@@ -19,7 +19,7 @@
     "dev:web": "npm --prefix web run dev",
     "prebuilt": "node server/scripts/make-prebuilt.js",
     "dev:desktop": "electron .",
-    "build": "npm --prefix web install && npm --prefix web run build",
+    "build": "npm --prefix web run build",
     "rebuild:native": "electron-rebuild -f -w better-sqlite3",
     "dist": "npm run prebuilt && npm run build && electron-builder --win nsis",
     "dist:dir": "npm run prebuilt && npm run build && electron-builder --win dir",
@@ -67,6 +67,7 @@
       "node_modules/better-sqlite3/**"
     ],
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         {
           "target": "nsis",
