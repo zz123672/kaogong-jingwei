@@ -51,6 +51,31 @@ npm run dev
 # 后端 http://localhost:8787，前端 http://localhost:5173（/api 已配置代理）
 ```
 
+### 桌面应用（Windows）
+
+```bash
+npm run prebuilt      # 把开发库导出成单文件预置库（数据更新后重跑）
+npm run build         # 构建前端
+npm run dev:desktop   # 以 Electron 启动，直接看桌面效果
+npm run dist          # 出安装包 → release/公考经纬-Setup-1.0.0.exe
+```
+
+桌面版把 Express 嵌在 Electron 主进程里，窗口访问 `http://127.0.0.1:8787`
+（端口被占用时自动换 8788、8789…，最多试 20 个）。服务只监听 127.0.0.1，同网段访问不到。
+
+数据库不读仓库里那份：首次启动时把随包的 `prebuilt.db` 复制到
+`%APPDATA%\kaogong-assistant\app.db`，之后所有写入落在这份副本上。所以**重装应用不会冲掉用户数据**
+（卸载时也不会删，除非手动清目录）。
+
+> 原生模块：`better-sqlite3` v13 是 Node-API 实现，`prebuilds/win32-x64.node`
+> 在 Electron 下可直接加载，**不需要 `electron-rebuild`，也不需要装 Visual Studio 编译工具**。
+> 项目里的 `rebuild:native` 脚本留着，是为了将来换回 ABI 绑定的模块时备用。
+>
+> 预置库必须用 `npm run prebuilt` 生成，不能直接复制 `app.db`：开发库是 WAL 模式，
+> 实测主文件 28MB 时 `-wal` 里还压着 27MB，直接复制会丢一半数据。脚本会先
+> `wal_checkpoint(TRUNCATE)` 再用 `VACUUM INTO` 导出单文件，同时清掉开发期产生的
+> 匿名用户与测试收藏。
+
 > `npm run seed` 会自动读取 `server/data/raw/positions-2027-national.xls`（官方招考简章原件），
 > 导入 19426 条职位（35691 人），并校验数量。重复执行会**清空业务表后重建**（个人状态也会清空）。
 > Docker 镜像只在 `DB_PATH` 指向的数据库文件不存在时才灌数据，重新部署不会覆盖线上数据。
@@ -186,6 +211,8 @@ docker run -p 8787:8787 -v kaogong-data:/data \
 
 ```
 kaogong-assistant/
+├── electron/
+│   └── main.cjs                 Electron 主进程：嵌 Express、DB 落 userData、只监听 127.0.0.1
 ├── server/
 │   ├── src/
 │   │   ├── app.js               Express 应用（API + 静态托管 + 匿名会话）
@@ -197,8 +224,9 @@ kaogong-assistant/
 │   ├── data/
 │   │   ├── *.json               数据源、原文、合格线、时间线、迭代记录
 │   │   ├── raw/                 官方原件（招考简章 xls、报考指南全文 txt）
-│   │   └── app.db               SQLite（seed 生成，不入库）
-│   └── scripts/                 seed.js / import-positions.js
+│   │   ├── app.db               SQLite 开发库（seed 生成，不入库）
+│   │   └── prebuilt.db          随包的预置库（make-prebuilt 生成，不入库）
+│   └── scripts/                 seed.js / import-positions.js / make-prebuilt.js
 ├── web/src/
 │   ├── pages/                   Home / Match / Policy / Timeline / Blog / PostDetail /
 │   │                            PostNew / Sources / Changelog / Positions / PositionDetail /
@@ -307,3 +335,9 @@ python -m fontTools.subset 源字体.woff2 --text="国考职位匹配政策解�
 4. **账号体系不含邮箱验证**：注册只校验格式，不发验证邮件（`email_verified` 字段留作扩展）；找回密码已支持自助重置，但需要配置 SMTP 才会真的发信，未配置时为「页面上直接给链接」的预览模式。不登录也能用，但数据绑在本机 cookie 上，换设备看不到。
 5. **没有配 DeepSeek Key 时**：政策解读为原文照录，不生成解读；职位匹配只用规则引擎，AI 复核跳过。页面会明确标注当前引擎。
 6. **帖子审核没有通知系统**：作者需在「博客交流 → 只看我发的」里查看审核状态与退回原因。
+7. **安装包没有数字签名**：个人开发无法承担代码签名证书（一年上千元），首次运行 Windows 会弹
+   「Windows 已保护你的电脑」。点「更多信息 → 仍要运行」即可，不是文件损坏。这一步在演示视频里会录进去。
+8. **桌面版的数据不跨设备同步**：数据库在各自的 `%APPDATA%` 下，换电脑看不到之前的收藏与待办；
+   导出/导入功能尚未实现。多人共用同一批数据需要走服务器版，与桌面版的定位冲突。
+9. **桌面版首次启动不读取 `.env`**：打包后的应用没有 `.env`，DeepSeek Key 需写入
+   `%APPDATA%\kaogong-assistant\config.json` 的 `deepseekApiKey` 字段；未配置时全站按第 5 条降级运行。

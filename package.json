@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "description": "考公信息助手 —— 国考为主、已收录省份省考扩展的官方信息检索与个人状态跟踪工具",
+  "main": "electron/main.cjs",
   "engines": {
     "node": ">=20"
   },
@@ -12,7 +13,12 @@
     "dev": "concurrently -n server,web -c blue,green \"npm:dev:server\" \"npm:dev:web\"",
     "dev:server": "node --watch server/src/index.js",
     "dev:web": "npm --prefix web run dev",
+    "prebuilt": "node server/scripts/make-prebuilt.js",
+    "dev:desktop": "electron .",
     "build": "npm --prefix web install && npm --prefix web run build",
+    "rebuild:native": "electron-rebuild -f -w better-sqlite3",
+    "dist": "npm run prebuilt && npm run build && electron-builder --win nsis",
+    "dist:dir": "npm run prebuilt && npm run build && electron-builder --win dir",
     "start": "node server/src/index.js",
     "import:positions": "node server/scripts/import-positions.js"
   },
@@ -26,6 +32,55 @@
     "xlsx": "^0.18.5"
   },
   "devDependencies": {
-    "concurrently": "^9.2.5"
+    "@electron/rebuild": "^4.2.1",
+    "concurrently": "^9.2.5",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.zz123672.kaogong-jingwei",
+    "productName": "公考经纬",
+    "copyright": "个人标志性成果 · 数智编程技术基础及应用",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**/*",
+      "server/src/**/*",
+      "server/data/*.json",
+      "web/dist/**/*",
+      "package.json",
+      "!**/*.map"
+    ],
+    "extraResources": [
+      {
+        "from": "server/data/prebuilt.db",
+        "to": "prebuilt.db"
+      }
+    ],
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "公考经纬-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "公考经纬",
+      "deleteAppDataOnUninstall": false
+    }
   }
 }
