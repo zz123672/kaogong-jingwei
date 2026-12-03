@@ -55,7 +55,11 @@ npm run dev
 
 #### 直接安装（不装 Node 也能用）
 
-双击 `公考经纬-Setup-1.0.0.exe`（约 130MB）→ 安装向导（中文）→ 选目录 → 安装完成，
+**下载**：GitHub Releases → <https://github.com/zz123672/kaogong-jingwei/releases/tag/v1.0.0>
+（附件 `Gongkao-Jingwei-Setup-1.0.0.exe`，130MB）。源码目录里也有一份：
+`dist-app/公考经纬-Setup-1.0.0.exe`（同一文件，只是附件名用了拼音，GitHub API 不接受中文附件名）。
+
+双击 → 中文安装向导 → 选目录 → 安装完成，
 桌面和开始菜单出现「公考经纬」。**装在当前用户目录下，不需要管理员权限**。
 
 - 首次运行 Windows 会弹「Windows 已保护你的电脑」——安装包没有数字签名（个人开发买不起
