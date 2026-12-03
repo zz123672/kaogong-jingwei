@@ -46,7 +46,7 @@
     "productName": "公考经纬",
     "copyright": "个人标志性成果 · 数智编程技术基础及应用",
     "directories": {
-      "output": "release-app",
+      "output": "dist-app",
       "buildResources": "build"
     },
     "files": [
@@ -85,7 +85,13 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "公考经纬",
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "language": "2052",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
     },
     "npmRebuild": false
   }

@@ -53,14 +53,29 @@ npm run dev
 
 ### 桌面应用（Windows）
 
+#### 直接安装（不装 Node 也能用）
+
+双击 `公考经纬-Setup-1.0.0.exe`（约 130MB）→ 安装向导（中文）→ 选目录 → 安装完成，
+桌面和开始菜单出现「公考经纬」。**装在当前用户目录下，不需要管理员权限**。
+
+- 首次运行 Windows 会弹「Windows 已保护你的电脑」——安装包没有数字签名（个人开发买不起
+  一年上千元的代码签名证书），点「更多信息 → 仍要运行」即可，不是文件损坏。
+- 卸载：`设置 → 应用 → 公考经纬`，或安装目录里的 `Uninstall 公考经纬.exe`。
+  **卸载不删数据**，`%APPDATA%\kaogong-assistant\` 下的 `app.db` 和 `config.json` 会留着，
+  重装后收藏、待办、账号都还在。
+- 装完不联网也能用：职位表、合格线、政策原文都在随包的 `prebuilt.db`（25.8MB）里，
+  首次启动复制一份到用户目录，之后读写都落在那份副本上。
+
+#### 从源码构建
+
 ```bash
 npm run prebuilt      # 把开发库导出成单文件预置库（数据更新后重跑）
 npm run build         # 构建前端
 npm run dev:desktop   # 以 Electron 启动，直接看桌面效果
-npm run dist          # 出安装包 → release-app/公考经纬-Setup-1.0.0.exe
+npm run dist          # 出安装包 → dist-app/公考经纬-Setup-1.0.0.exe
 ```
 
-> 打包要联网下载 Electron 运行时（约 135MB）和 rcedit / NSIS 工具包。国内两个镜像都要设，
+> 打包要联网下载 Electron 运行时（约 135MB）和 rcedit / 7zip / NSIS 三个工具包。国内两个镜像都要设，
 > 只设第一个仍会卡在工具包下载上（表现为 `Timeout awaiting 'request' for 600000ms`）：
 >
 > ```bash
@@ -68,7 +83,10 @@ npm run dist          # 出安装包 → release-app/公考经纬-Setup-1.0.0.ex
 > export ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/
 > ```
 >
-> 打包完可以先跑 `npm run dist:dir` 出免安装目录版，`release-app/win-unpacked/公考经纬.exe` 双击即用。
+> 打包完可以先跑 `npm run dist:dir` 出免安装目录版，`dist-app/win-unpacked/公考经纬.exe` 双击即用。
+> 若上一次的 `win-unpacked` 还在，electron-builder 会先删再建——删大量文件可能被杀毒软件
+> 或系统保护拦住，报 `EPERM/EBUSY` 时把 `dist-app` 整个删掉重跑，或临时换输出目录：
+> `npx electron-builder --win nsis --config.directories.output=D:\gk-build`。
 
 **应用图标**由 `tools/make-icon.cjs` 生成，源文件是脚本里内联的三版 SVG，产物 `build/icon.ico`
 （含 16→256 共 7 个尺寸，内嵌 PNG 格式）会被打进 exe、安装包、任务栏和开始菜单。
