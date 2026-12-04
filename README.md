@@ -64,6 +64,14 @@ npm run dev
 
 - 首次运行 Windows 会弹「Windows 已保护你的电脑」——安装包没有数字签名（个人开发买不起
   一年上千元的代码签名证书），点「更多信息 → 仍要运行」即可，不是文件损坏。
+  **签名只影响这一个提示，不影响下载和安装**；下载完想确认文件没被篡改，可校验 SHA256：
+
+  ```
+  bea7e3d16b36c756595bdb2ed31482b572ed6fb741b477769be74aa123e45fe9
+  ```
+
+  PowerShell 里 `Get-FileHash .\Gongkao-Jingwei-Setup-1.0.0.exe -Algorithm SHA256` 对一下即可
+  （136,800,513 字节 / 130.5 MB）。
 - 卸载：`设置 → 应用 → 公考经纬`，或安装目录里的 `Uninstall 公考经纬.exe`。
   **卸载不删数据**，`%APPDATA%\kaogong-assistant\` 下的 `app.db` 和 `config.json` 会留着，
   重装后收藏、待办、账号都还在。
