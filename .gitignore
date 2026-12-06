@@ -8,6 +8,7 @@ server/data/prebuilt.db
 release*/
 dist-app/
 dist-electron/
+gk-build*/
 tools/icon-out/
 *.log
 .DS_Store

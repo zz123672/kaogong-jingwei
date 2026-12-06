@@ -24,7 +24,15 @@ export function getClient() {
     throw err;
   }
   if (!client) {
-    client = new OpenAI({ baseURL: BASE_URL, apiKey: process.env.DEEPSEEK_API_KEY });
+    client = new OpenAI({
+      baseURL: BASE_URL,
+      apiKey: process.env.DEEPSEEK_API_KEY,
+      // 断网/接口挂掉时必须「快点失败」：SDK 默认 10 分钟超时 + 2 次重试，
+      // 表现就是界面一直转圈，正好踩中「断网卡死」那条不达标。
+      // 15s × (1+1 次重试) = 最坏 30s 出提示；纯断网（DNS 直接失败）约 2 秒。
+      timeout: 15000,
+      maxRetries: 1,
+    });
   }
   return client;
 }

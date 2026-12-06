@@ -149,10 +149,22 @@ function createWindow(port) {
   });
 
   // 调试用：GK_CAPTURE=<路径> 启动后自动截一张窗口图，方便在无头/远程环境下核对渲染结果
+  //        GK_DUMP=<路径> 同时导出页面文本与关键 localStorage 值，用来判断「没显示」是渲染问题还是状态问题
   if (process.env.GK_CAPTURE) {
     mainWindow.webContents.once('did-finish-load', () => {
       setTimeout(async () => {
         try {
+          if (process.env.GK_DUMP) {
+            const info = await mainWindow.webContents.executeJavaScript(
+              `JSON.stringify({
+                url: location.href,
+                localStorage: (() => { try { return localStorage.getItem('gk_welcomed_v1'); } catch (e) { return 'THROW:' + e.name; } })(),
+                text: document.body.innerText.slice(0, 800)
+              }, null, 2)`
+            );
+            fs.writeFileSync(process.env.GK_DUMP, info, 'utf8');
+            log('[desktop] 已导出页面文本', process.env.GK_DUMP);
+          }
           const img = await mainWindow.webContents.capturePage();
           fs.writeFileSync(process.env.GK_CAPTURE, img.toPNG());
           log('[desktop] 已截图', process.env.GK_CAPTURE);

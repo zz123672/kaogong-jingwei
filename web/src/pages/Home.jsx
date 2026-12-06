@@ -77,6 +77,12 @@ export default function Home() {
         </Link>
       </section>
 
+      {/* 首次访问引导：放在首屏内、功能入口之前——新用户第一眼就该知道怎么开始。
+          只出现一次，关掉后不再打扰 */}
+      <section className="mx-auto mt-8 max-w-[980px] px-4 sm:mt-10">
+        <FirstRunGuide />
+      </section>
+
       {/* 四个功能入口：等高、单行说明、只有一个视觉重心 */}
       <section className="mx-auto grid max-w-[980px] gap-4 px-4 sm:grid-cols-2">
         {ENTRIES.map((e, i) => {
@@ -99,11 +105,6 @@ export default function Home() {
             </Link>
           );
         })}
-      </section>
-
-      {/* 首次访问引导：只出现一次，关掉后不再打扰 */}
-      <section className="mx-auto mt-4 max-w-[980px] px-4">
-        <FirstRunGuide />
       </section>
 
       {/* 已收录范围：说清边界，不承诺全国全量 */}

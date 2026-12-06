@@ -239,7 +239,7 @@ export default function Policy() {
 
                   {m.errorMsg && (
                     <div className="mt-3 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-[12.5px] leading-6 text-rose-700">
-                      AI 暂时不可用。{m.errorMsg}
+                      {m.errorMsg}
                       <div className="mt-1">
                         <Link to="/sources" className="text-rose-800 underline">查看已收录的政策原文 →</Link>
                       </div>
