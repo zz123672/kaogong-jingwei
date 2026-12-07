@@ -71,11 +71,11 @@ npm run dev
   **签名只影响这一个提示，不影响下载和安装**；下载完想确认文件没被篡改，可校验 SHA256：
 
   ```
-  e7d0b6aae0666b822ea176c38fffdd2edc1378e34f5b93bd6193e9172f94cf7d
+  614717aa1070d4ad3ead95ba8f4544fb06b0ca41f89c4e21aa850569502e49ee
   ```
 
   PowerShell 里 `Get-FileHash .\Gongkao-Jingwei-Setup-1.0.0.exe -Algorithm SHA256` 对一下即可
-  （136,800,965 字节 / 130.5 MB）。
+  （136,933,628 字节 / 130.6 MB）。
 - 卸载：`设置 → 应用 → 公考经纬`，或安装目录里的 `Uninstall 公考经纬.exe`。
   **卸载不删数据**，`%APPDATA%\kaogong-assistant\` 下的 `app.db` 和 `config.json` 会留着，
   重装后收藏、待办、账号都还在。
@@ -104,15 +104,19 @@ npm run dist          # 出安装包 → dist-app/公考经纬-Setup-1.0.0.exe
 > 或系统保护拦住，报 `EPERM/EBUSY` 时把 `dist-app` 整个删掉重跑，或临时换输出目录：
 > `npx electron-builder --win nsis --config.directories.output=D:\gk-build`。
 
-**应用图标**由 `tools/make-icon.cjs` 生成，源文件是脚本里内联的三版 SVG，产物 `build/icon.ico`
-（含 16→256 共 7 个尺寸，内嵌 PNG 格式）会被打进 exe、安装包、任务栏和开始菜单。
+**应用图标**是站内那个戴学士帽的机器人头像：白底圆角 + 抠图头像，产物 `build/icon.ico`
+（含 16→256 共 8 个尺寸，内嵌 PNG 格式）会被打进 exe、安装包、快捷方式、任务栏和开始菜单。
 
 ```bash
-env -u ELECTRON_RUN_AS_NODE npx electron tools/make-icon.cjs   # 重新生成三版图标与对比图
+# 从一张原始 PNG 生成图标（自动去白底、去白边残留，再光栅化到各尺寸）
+env -u ELECTRON_RUN_AS_NODE npx electron tools/make-icon-mascot.cjs <原始图片路径>
 ```
 
-换方案只需把 `tools/icon-out/<变体>/icon.ico` 覆盖到 `build/icon.ico`，
-同时把 `1024.png` 覆盖到 `electron/assets/icon.png`（窗口/任务栏用的是这一份）。
+脚本会同时出 `tools/icon-out-mascot/{card,cut,white}/` 三套方案和一张 `compare.png` 对比图。
+换方案只需把对应目录的 `icon.ico` 覆盖到 `build/icon.ico`，同时把 `256.png` 覆盖到
+`electron/assets/icon.png`（窗口/任务栏用的是这一份）。当前采用 `white`（白底 + 抠图）。
+
+早期的几何图形版本（经纬球 / 定位靶 / 字标）保留在 `tools/make-icon.cjs`，可作备选。
 
 **桌面版的 AI Key 不放在安装包里。** 打包后应用不读工作目录的 `.env`（否则「AI 能不能用」
 会随从哪个目录启动而变），只认配置文件：

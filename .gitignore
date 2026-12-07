@@ -10,5 +10,6 @@ dist-app/
 dist-electron/
 gk-build*/
 tools/icon-out/
+tools/icon-out-mascot/
 *.log
 .DS_Store
