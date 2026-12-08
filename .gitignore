@@ -11,5 +11,12 @@ dist-electron/
 gk-build*/
 tools/icon-out/
 tools/icon-out-mascot/
+
+# 误装到工程根目录的应用副本（安装时把目录选错到这里），可手动删除
+/resources/
+*.pak
+/uninstallerIcon.ico
+/LICENSES.chromium.html
+/LICENSE.electron.txt
 *.log
 .DS_Store
