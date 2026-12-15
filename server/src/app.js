@@ -21,6 +21,7 @@ import favoritesRoutes from './routes/favorites.js';
 import todosRoutes from './routes/todos.js';
 import blogRoutes from './routes/blog.js';
 import feedbackRoutes from './routes/feedbacks.js';
+import settingsRoutes from './routes/settings.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
@@ -75,6 +76,7 @@ export function createApp() {
   app.use('/api', todosRoutes(db));
   app.use('/api', blogRoutes(db));
   app.use('/api', feedbackRoutes(db));
+  app.use('/api', settingsRoutes());
 
   // ---------- 静态前端 ----------
   const dist = path.join(ROOT, 'web/dist');

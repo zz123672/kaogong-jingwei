@@ -220,6 +220,7 @@ export default function Layout() {
             <Link to="/sources" className="hover:text-navy">数据来源说明</Link>
             <Link to="/changelog" className="hover:text-navy">更新日志</Link>
             <Link to="/feedback" className="hover:text-navy">反馈入口</Link>
+            <Link to="/settings" className="hover:text-navy">AI 设置</Link>
           </div>
           <p className="text-slate-400">AI 解读仅供参考，以官方原文为准</p>
         </div>

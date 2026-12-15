@@ -71,11 +71,11 @@ npm run dev
   **签名只影响这一个提示，不影响下载和安装**；下载完想确认文件没被篡改，可校验 SHA256：
 
   ```
-  614717aa1070d4ad3ead95ba8f4544fb06b0ca41f89c4e21aa850569502e49ee
+  333f584ae61dd4521a22692a6b285b11f8f15df5680d724faa078ebdf9468e29
   ```
 
   PowerShell 里 `Get-FileHash .\Gongkao-Jingwei-Setup-1.0.0.exe -Algorithm SHA256` 对一下即可
-  （136,933,628 字节 / 130.6 MB）。
+  （136,972,153 字节 / 130.7 MB）。
 - 卸载：`设置 → 应用 → 公考经纬`，或安装目录里的 `Uninstall 公考经纬.exe`。
   **卸载不删数据**，`%APPDATA%\kaogong-assistant\` 下的 `app.db` 和 `config.json` 会留着，
   重装后收藏、待办、账号都还在。
@@ -127,6 +127,11 @@ env -u ELECTRON_RUN_AS_NODE npx electron tools/make-icon-mascot.cjs <原始图�
 ```
 
 没有这个文件也能用，全站按「未配置 Key」降级（原文照录 / 只用规则引擎），页面上有明确标注。
+
+**给别人的安装包怎么配 Key**：在软件里打开「设置」（页脚有入口，政策页的提示里也有链接），
+粘贴自己的 DeepSeek API Key，保存后立即生效、不用重启。Key 只写进本机
+`%APPDATA%\kaogong-assistant\config.json`，接口只回前 5 位和后 4 位，不回传完整值；
+也可以手动编辑上面那个 json 文件，效果相同。清除 Key 后退回降级模式。
 
 桌面版把 Express 嵌在 Electron 主进程里，窗口访问 `http://127.0.0.1:8787`
 （端口被占用时自动换 8788、8789…，最多试 20 个）。服务只监听 127.0.0.1，同网段访问不到。

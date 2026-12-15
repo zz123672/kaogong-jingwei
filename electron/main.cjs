@@ -100,6 +100,9 @@ async function bootServer() {
     process.env.DOTENV_CONFIG_PATH = path.join(app.getPath('userData'), '.env');
   }
 
+  // 服务端「AI 设置」接口要能写回这份配置，路径由主进程告知
+  process.env.GK_CONFIG_PATH = path.join(app.getPath('userData'), 'config.json');
+
   const cfg = loadUserConfig();
   if (cfg.deepseekApiKey && !process.env.DEEPSEEK_API_KEY) {
     process.env.DEEPSEEK_API_KEY = cfg.deepseekApiKey;

@@ -18,6 +18,7 @@ import MyFeedback from './pages/MyFeedback.jsx';
 import Admin from './pages/Admin.jsx';
 import Login from './pages/Login.jsx';
 import Reset from './pages/Reset.jsx';
+import Settings from './pages/Settings.jsx';
 
 function NotFound() {
   return (
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="/blog/:id" element={<PostDetail />} />
           <Route path="/sources" element={<Sources />} />
           <Route path="/changelog" element={<Changelog />} />
+          <Route path="/settings" element={<Settings />} />
 
           {/* 次级页面：从各功能页进入，不占导航位 */}
           <Route path="/positions" element={<Positions />} />

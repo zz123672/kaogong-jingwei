@@ -171,7 +171,7 @@ export default function Policy() {
 
       <div className="mb-5 flex items-start gap-2 rounded-md border border-navy-100 bg-navy-50 px-3 py-2 text-[12.5px] leading-6 text-navy">
         <span className="mt-0.5 shrink-0"><IconInfo /></span>
-        <span>AI 基于已收录官方公告原文回答，仅供参考，以原文为准。</span>
+        <span>AI 基于已收录官方公告原文回答，仅供参考，以原文为准。 AI 未启用时显示的是原文照录，<Link to="/settings" className="ml-1 underline decoration-navy/30 underline-offset-2 hover:decoration-navy">去设置里填 Key</Link>。</span>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">

@@ -17,6 +17,14 @@ export function isAiEnabled() {
   return Boolean(process.env.DEEPSEEK_API_KEY && process.env.DEEPSEEK_API_KEY.trim());
 }
 
+/**
+ * 运行时换了 Key（桌面端设置页保存 / 清除）时调用：丢弃缓存的旧 client，
+ * 下次请求按 process.env 里的新 Key 重新创建。
+ */
+export function resetClient() {
+  client = null;
+}
+
 export function getClient() {
   if (!isAiEnabled()) {
     const err = new Error('服务端未配置 DEEPSEEK_API_KEY');
